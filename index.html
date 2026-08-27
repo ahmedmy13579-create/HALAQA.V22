@@ -1,0 +1,2872 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أسماك البركة</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0F3D3E">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="أسماك البركة">
+<style>
+:root{
+  --teal:#0F3D3E; --teal-light:#16585a; --sand:#F2E8D5; --cream:#FBF7EE;
+  --rust:#C6603B; --ink:#1E2B27; --muted:#6b7a73; --line:#e4dcc9; --danger:#b0402c;
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; background:var(--cream); }
+body{ font-family:'Segoe UI','Tahoma',Arial,sans-serif; color:var(--ink); }
+.app-root{ min-height:100vh; padding-bottom:40px; }
+.boot{ display:flex; flex-direction:column; align-items:center; justify-content:center; height:320px; gap:10px; color:var(--teal); font-weight:600; }
+
+.topbar{ background:var(--teal); color:var(--cream); padding:16px 20px; border-radius:0 0 18px 18px; position:relative; }
+.brand{ display:flex; align-items:center; gap:12px; }
+.brand-mark{ font-size:26px; }
+.brand-logo-img{ width:36px; height:36px; border-radius:8px; object-fit:contain; background:#fff; }
+.brand-title{ font-weight:800; font-size:18px; }
+.brand-subname{ font-size:12px; opacity:.85; margin-top:1px; }
+.brand-sub{ font-size:12px; opacity:.75; margin-top:2px; }
+.top-actions{ position:absolute; left:14px; top:14px; display:flex; gap:6px; }
+.top-actions button{ font-size:11px; background:rgba(255,255,255,.14); color:#fff; border:none; padding:5px 10px; border-radius:999px; cursor:pointer; }
+.saving-pill{ font-size:11px; background:rgba(255,255,255,.14); padding:3px 10px; border-radius:999px; display:inline-block; margin-top:6px; }
+
+.tabs{ display:flex; gap:8px; padding:14px 16px 6px; overflow-x:auto; }
+.tab{ display:flex; align-items:center; gap:6px; border:1px solid var(--line); background:#fff; color:var(--teal); padding:9px 14px; border-radius:12px; font-weight:600; font-size:13px; cursor:pointer; white-space:nowrap; }
+.tab.active{ background:var(--teal); color:var(--cream); border-color:var(--teal); }
+
+.content{ padding:8px 16px 24px; }
+.two-col{ display:flex; flex-direction:column; gap:16px; }
+@media(min-width:860px){ .two-col{ display:grid; grid-template-columns:340px 1fr; align-items:start; } }
+.grid-dash{ display:flex; flex-direction:column; gap:16px; }
+.stats-row{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+@media(min-width:700px){ .stats-row{ grid-template-columns:repeat(4,1fr);} }
+.stat-card{ background:#fff; border-radius:14px; padding:14px; border-inline-start:4px solid var(--teal); box-shadow:0 1px 3px rgba(30,43,39,.06); }
+.stat-card.rust{ border-inline-start-color:var(--rust); }
+.stat-label{ font-size:12px; color:var(--muted); margin-bottom:6px; }
+.stat-value{ font-weight:800; font-size:19px; }
+
+.panel{ background:#fff; border-radius:16px; padding:16px; border:1px solid var(--line); box-shadow:0 1px 3px rgba(30,43,39,.05); margin-bottom:16px; }
+.warn-panel{ border-color:#e8c9a8; background:#fff9f0; }
+.panel-title{ font-weight:700; font-size:15px; margin-bottom:12px; color:var(--teal); }
+.panel-title-row{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+
+.form-panel{ display:flex; flex-direction:column; gap:12px; }
+.field{ display:flex; flex-direction:column; gap:5px; font-size:13px; color:var(--muted); }
+.field input, .field select{ border:1px solid var(--line); border-radius:10px; padding:9px 10px; font-size:14px; font-family:inherit; color:var(--ink); background:#fff; width:100%; }
+.field-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.check-row{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
+.total-line{ font-size:14px; padding-top:8px; border-top:1px dashed var(--line); margin-top:8px; }
+.btn-row{ display:flex; gap:8px; flex-wrap:wrap; }
+.divider{ height:1px; background:var(--line); margin:4px 0; }
+
+.seg{ display:flex; gap:6px; background:#f4efe1; padding:4px; border-radius:10px; }
+.seg-btn{ flex:1; border:none; background:transparent; padding:8px; border-radius:8px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; }
+.seg-btn.active{ background:#fff; color:var(--teal); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+
+.btn{ border:none; border-radius:10px; padding:10px 16px; font-weight:700; cursor:pointer; font-size:14px; }
+.btn.primary{ background:var(--rust); color:#fff; }
+.btn.ghost{ background:transparent; color:var(--teal); border:1px solid var(--line); }
+.btn.ghost.danger{ color:var(--danger); }
+.btn.small{ padding:6px 10px; font-size:12.5px; }
+
+.table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+.table th{ text-align:right; color:var(--muted); font-weight:600; padding:6px; border-bottom:1px solid var(--line); font-size:12px; }
+.table td{ padding:8px 6px; border-bottom:1px solid #f0ead8; }
+.table tr.low-row td{ background:#fff6ea; }
+.strong{ font-weight:700; }
+.muted{ color:var(--muted); }
+.small{ font-size:12px; }
+.row-actions{ display:flex; gap:6px; justify-content:flex-end; }
+
+.chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+.chip{ font-size:12.5px; padding:5px 10px; border-radius:999px; background:#fff; border:1px solid var(--line); }
+.chip.warn{ border-color:#e0a15c; color:#8a4a15; background:#fff3e0; }
+
+.empty{ color:var(--muted); font-size:13.5px; padding:18px 4px; text-align:center; }
+.scroll-list{ display:flex; flex-direction:column; gap:8px; max-height:min(480px, 60vh); overflow-y:auto; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
+.search-bar{ margin-bottom:10px; }
+.search-bar input{ width:100%; border:1px solid var(--line); border-radius:10px; padding:9px 12px; font-size:14px; font-family:inherit; }
+.app-version{ text-align:center; font-size:11px; color:var(--muted); padding:14px 0 4px; }
+.sale-row{ display:flex; justify-content:space-between; align-items:center; padding:10px 4px; border-bottom:1px solid #f0ead8; }
+.sale-row-right{ display:flex; align-items:center; gap:8px; }
+.cart-list{ display:flex; flex-direction:column; gap:4px; margin-top:6px; }
+
+.farm-pick{ display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid var(--line); border-radius:12px; cursor:pointer; margin-bottom:8px; }
+.farm-pick.active{ border-color:var(--teal); background:#f2f8f7; }
+
+.party-card{ border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:8px; }
+.party-head{ display:flex; justify-content:space-between; align-items:center; padding:12px; cursor:pointer; }
+.balance.owe{ color:#94402a; font-weight:700; font-size:13px; }
+.balance.credit{ color:var(--teal); font-weight:700; font-size:13px; }
+.balance{ font-size:13px; color:var(--muted); }
+.party-body{ padding:0 12px 14px; border-top:1px solid var(--line); background:#fffdf8; }
+
+.tx-row{ display:grid; grid-template-columns:1fr; gap:8px; margin:12px 0; }
+@media(min-width:640px){ .tx-row{ grid-template-columns:1fr 1fr auto; } }
+.tx-row select, .tx-row input{ border:1px solid var(--line); border-radius:9px; padding:8px 9px; font-size:13px; }
+
+.ledger{ display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto; }
+.ledger-row{ display:flex; gap:10px; align-items:center; font-size:12.5px; padding:6px 2px; border-bottom:1px dashed #eee2c8; flex-wrap:wrap; }
+.tag{ font-size:11px; padding:2px 8px; border-radius:999px; font-weight:700; }
+.tag.warn{ background:#fbe7dd; color:#94402a; }
+.tag.ok{ background:#e4f0ee; color:var(--teal); }
+
+.mini-stat{ font-size:13px; background:#f4efe1; padding:8px 12px; border-radius:10px; }
+.cycle-card{ border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+.cycle-card.open{ border-color:var(--rust); background:#fff9f5; }
+
+.modal-overlay{ position:fixed; inset:0; background:rgba(20,30,28,.4); display:flex; align-items:center; justify-content:center; z-index:60; padding:16px; }
+.modal-card{ width:100%; max-width:420px; margin-bottom:0; }
+
+.toast{ position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--teal); color:#fff; padding:10px 18px; border-radius:999px; font-size:13.5px; box-shadow:0 6px 20px rgba(0,0,0,.18); z-index:80; }
+
+.picker .inline-add{ margin-top:8px; background:#f4efe1; padding:10px; border-radius:10px; display:flex; flex-direction:column; gap:8px; }
+.inline-add input, .inline-add select{ border:1px solid var(--line); border-radius:9px; padding:8px; font-size:13px; width:100%; }
+.inline-add-btns{ display:flex; gap:8px; }
+
+.invoice-print{ display:none; }
+@media print{
+  @page{ margin: 12mm; }
+  body > *:not(.invoice-print-wrapper){ display:none !important; }
+  .invoice-print-wrapper{ display:block !important; }
+  .invoice-print{ display:block !important; padding:24px; position:relative; overflow:hidden; font-size:17px; }
+  .invoice-header{ display:flex; justify-content:space-between; border-bottom:3px solid #0F3D3E; padding-bottom:14px; margin-bottom:18px; position:relative; z-index:1; }
+  .invoice-timestamp{ font-size:13px; color:#555; margin-bottom:12px; position:relative; z-index:1; }
+  .invoice-watermark{ position:absolute; top:62%; left:50%; transform:translate(-50%,-50%); width:60%; max-width:340px; opacity:0.07; z-index:0; }
+  .invoice-shop-block{ display:flex; align-items:center; gap:12px; }
+  .invoice-logo{ width:76px; height:76px; border-radius:50%; background:#0F3D3E; color:#fff; display:flex; align-items:center; justify-content:center; font-size:40px; }
+  .invoice-logo-img{ width:80px; height:80px; border-radius:10px; object-fit:contain; background:#f4efe1; }
+  .invoice-shop{ font-size:34px; font-weight:800; color:#0F3D3E; }
+  .invoice-shop-contact{ font-size:13px; color:#555; margin-top:3px; }
+  .invoice-doc-title{ font-size:18px; font-weight:700; color:#0F3D3E; margin-bottom:3px; position:relative; z-index:1; }
+  .invoice-meta{ font-size:16px; text-align:left; line-height:1.9; position:relative; z-index:1; }
+  .invoice-table{ width:100%; border-collapse:collapse; margin-bottom:18px; position:relative; z-index:1; background:transparent; }
+  .invoice-table th, .invoice-table td{ border:1px solid #999; padding:12px; font-size:17px; text-align:right; }
+  .invoice-total{ font-size:21px; font-weight:800; text-align:left; margin-bottom:8px; }
+  .invoice-status{ font-size:16px; margin-bottom:22px; }
+  .invoice-footer{ display:none; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="invoice-print-wrapper" id="invoice-print-holder"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   Helpers
+============================================================ */
+var SHOP_NAME = "أسماك البركة";
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function todayISO(){ var d = new Date(); return d.toISOString().slice(0,10); }
+function fmt(n){ n = Number(n) || 0; return n.toLocaleString("ar-EG", {maximumFractionDigits:2}); }
+function fmtDate(iso){ if(!iso) return ""; var d = new Date(iso); return d.toLocaleDateString("ar-EG", {day:"2-digit",month:"2-digit",year:"numeric"}); }
+function fmtDateTime(dateStr, ts){
+  var dtxt = fmtDate(dateStr);
+  if(!ts) return dtxt;
+  var t = new Date(ts).toLocaleTimeString("ar-EG", {hour:"2-digit", minute:"2-digit"});
+  return dtxt + " — " + t;
+}
+function inRange(dateStr, from, to){ if(from && dateStr < from) return false; if(to && dateStr > to) return false; return true; }
+function validateNotFutureDate(dateStr){
+  if(!dateStr) return null;
+  if(dateStr > todayISO()) return "التاريخ ده لسه ما جاش — مينفعش تدخل تاريخ في المستقبل";
+  return null;
+}
+function esc(s){ if(s === undefined || s === null) return ""; return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+// Firebase throws a hard synchronous error if any value in an object is
+// `undefined` (unlike JSON, which just drops it) — this recursively
+// converts undefined to null so a stray undefined field can never again
+// crash an entire save/sale/expense flow.
+function sanitizeForFirebase(obj){
+  if(obj === undefined) return null;
+  if(obj === null || typeof obj !== "object") return obj;
+  if(Array.isArray(obj)) return obj.map(sanitizeForFirebase);
+  var out = {};
+  Object.keys(obj).forEach(function(k){ out[k] = sanitizeForFirebase(obj[k]); });
+  return out;
+}
+
+function emptyData(){
+  return {
+    inventory: [],
+    suppliers: [],
+    customers: [],
+    farms: [],
+    sales: [],
+    purchases: [],
+    profitLog: [],
+    shopExpenses: [],
+    employees: [],
+    staffPayments: [],
+    fishTypes: ["بلطي", "بوري", "مبروك", "قراميط", "بياض"],
+    shopInfo: {phone:"", address:"", logo:""},
+    nextInvoiceNo: 1001,
+    nextTxNo: 1
+  };
+}
+function nextTxNo(){
+  var n = DATA.nextTxNo || 1;
+  DATA.nextTxNo = n + 1;
+  return n;
+}
+function fmtDay(iso){
+  if(!iso) return "";
+  var d = new Date(iso);
+  return d.toLocaleDateString("ar-EG", {weekday:"long"});
+}
+
+/* ============================================================
+   Persistence — local only. Saves straight to this computer's
+   browser storage. Nothing is uploaded anywhere. Use the "نسخة
+   احتياطية" / "استرجاع نسخة" buttons to move data to another
+   computer.
+============================================================ */
+var STORAGE_KEY = "halaqet_asmak_elbaraka_v1";
+var DATA = null;
+var SAVE_OK = true;
+var CURRENT_USER = {email:"مستخدم الجهاز"}; // no login needed anymore — kept only so old code that checks CURRENT_USER keeps working
+var SAVE_PENDING = false;
+
+function logActivity(action){ /* no more multi-user activity log — single local computer */ }
+
+function load(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){ /* fall through */ }
+  return null;
+}
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitizeForFirebase(DATA)));
+    SAVE_OK = true;
+  }catch(e){
+    SAVE_OK = false;
+  }
+  updateSaveIndicator();
+  return Promise.resolve();
+}
+// These used to push individual records to the cloud one at a time.
+// Locally everything already lives in one localStorage blob written by
+// save(), so these are now no-ops kept only so existing call sites
+// throughout the app don't need to change.
+function persistNewSale(sale){}
+function persistDeleteSale(id){}
+function persistNewPurchase(purchase){}
+function persistNewProfitEntries(entries){}
+function updateSaveIndicator(){
+  var el = document.getElementById("save-indicator");
+  if(!el) return;
+  if(!SAVE_OK) el.innerHTML = '<div class="saving-pill" style="background:#c0392b">مشكلة في الحفظ على الجهاز — تأكد من مساحة التخزين</div>';
+  else el.innerHTML = '';
+}
+
+/* ============================================================
+   Local login — username/password + admin/staff roles, kept
+   completely separate from the shop data itself, entirely on
+   this device, no internet involved at any point.
+============================================================ */
+var AUTH_KEY = "halaqa_auth_v1";
+var CURRENT_ROLE = null; // "admin" | "staff"
+var CURRENT_SESSION_USER = null;
+
+function loadAuth(){
+  try{
+    var raw = localStorage.getItem(AUTH_KEY);
+    return raw ? JSON.parse(raw) : {users: []};
+  }catch(e){ return {users: []}; }
+}
+function saveAuth(auth){
+  try{ localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); }catch(e){}
+}
+function hashPassword(pw){
+  // Not bank-grade cryptography, but the password is never stored in
+  // plain text and never leaves this device either way.
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw)).then(function(buf){
+    return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
+  });
+}
+function requireAdmin(actionLabel){
+  if(CURRENT_ROLE !== "admin"){
+    showToast("الحذف متاح للأدمن بس" + (actionLabel?(" ("+actionLabel+")"):""));
+    return false;
+  }
+  return true;
+}
+
+function renderSetupScreen(){
+  var root = document.getElementById("app");
+  root.innerHTML =
+    '<div class="app-root" dir="rtl"><header class="topbar"><div class="brand"><span class="brand-mark">🐟</span><div>' +
+      '<div class="brand-title">' + SHOP_NAME + '</div><div class="brand-sub">أول مرة — اعمل حساب الأدمن</div></div></div></header>' +
+      '<div class="content"><div class="panel form-panel" style="max-width:380px;margin:24px auto">' +
+        '<div class="panel-title">إنشاء حساب الأدمن (أول مرة بس)</div>' +
+        '<form onsubmit="return submitSetup(event)">' +
+          '<label class="field"><span>اسم المستخدم</span><input type="text" name="username" required></label>' +
+          '<label class="field" style="margin-top:10px"><span>الباسورد</span><input type="password" name="password" required></label>' +
+          '<label class="field" style="margin-top:10px"><span>تأكيد الباسورد</span><input type="password" name="password2" required></label>' +
+          '<button class="btn primary" type="submit" style="margin-top:14px;width:100%">إنشاء الحساب والدخول</button>' +
+        '</form>' +
+      '</div></div>' +
+    '</div>';
+}
+function submitSetup(e){
+  e.preventDefault();
+  var f = e.target;
+  var username = f.username.value.trim();
+  var pw = f.password.value;
+  if(pw !== f.password2.value){ showToast("الباسورد مش متطابق"); return false; }
+  hashPassword(pw).then(function(hash){
+    var auth = {users: [{username:username, passwordHash:hash, role:"admin"}]};
+    saveAuth(auth);
+    CURRENT_ROLE = "admin";
+    CURRENT_SESSION_USER = username;
+    bootApp();
+  });
+  return false;
+}
+function renderLoginScreen(errorMsg){
+  var root = document.getElementById("app");
+  root.innerHTML =
+    '<div class="app-root" dir="rtl"><header class="topbar"><div class="brand"><span class="brand-mark">🐟</span><div>' +
+      '<div class="brand-title">' + SHOP_NAME + '</div><div class="brand-sub">تسجيل الدخول</div></div></div></header>' +
+      '<div class="content"><div class="panel form-panel" style="max-width:380px;margin:24px auto">' +
+        '<div class="panel-title">تسجيل الدخول</div>' +
+        (errorMsg ? '<div class="chip warn" style="margin-bottom:8px">'+esc(errorMsg)+'</div>' : '') +
+        '<form onsubmit="return submitLogin(event)">' +
+          '<label class="field"><span>اسم المستخدم</span><input type="text" name="username" required></label>' +
+          '<label class="field" style="margin-top:10px"><span>الباسورد</span><input type="password" name="password" required></label>' +
+          '<button class="btn primary" type="submit" style="margin-top:14px;width:100%">دخول</button>' +
+        '</form>' +
+      '</div></div>' +
+    '</div>';
+}
+function submitLogin(e){
+  e.preventDefault();
+  var f = e.target;
+  var username = f.username.value.trim();
+  var pw = f.password.value;
+  hashPassword(pw).then(function(hash){
+    var auth = loadAuth();
+    var user = auth.users.find(function(u){ return u.username===username && u.passwordHash===hash; });
+    if(!user){ renderLoginScreen("اسم المستخدم أو الباسورد غلط"); return; }
+    CURRENT_ROLE = user.role;
+    CURRENT_SESSION_USER = user.username;
+    bootApp();
+  });
+  return false;
+}
+function doLogout(){
+  CURRENT_ROLE = null;
+  CURRENT_SESSION_USER = null;
+  startAuthFlow();
+}
+function startAuthFlow(){
+  var auth = loadAuth();
+  if(!auth.users.length) renderSetupScreen();
+  else renderLoginScreen();
+}
+function renderUsersTab(){
+  var auth = loadAuth();
+  var html = '<div class="two-col">';
+  html += '<form class="panel form-panel" onsubmit="return submitAddUser(event)">';
+  html += '<div class="panel-title">إضافة مستخدم جديد</div>';
+  html += '<label class="field"><span>اسم المستخدم</span><input type="text" name="username" required></label>';
+  html += '<label class="field" style="margin-top:8px"><span>الباسورد</span><input type="password" name="password" required></label>';
+  html += '<label class="field" style="margin-top:8px"><span>الصلاحية</span><select name="role"><option value="staff">مستخدم عادي</option><option value="admin">أدمن</option></select></label>';
+  html += '<button class="btn primary" type="submit" style="margin-top:10px">إضافة</button>';
+  html += '</form>';
+  html += '<div class="panel"><div class="panel-title">المستخدمون</div>';
+  if(!auth.users.length) html += emptyMsg("مفيش مستخدمين");
+  else {
+    html += '<div class="scroll-list">';
+    auth.users.forEach(function(u){
+      html += '<div class="sale-row"><div><div class="strong">'+esc(u.username)+'</div><div class="muted small">'+(u.role==="admin"?"أدمن":"مستخدم عادي")+'</div></div>' +
+        '<div class="btn-row"><button class="btn ghost small" onclick="toggleLocalUserRole(\''+esc(u.username)+'\')">'+(u.role==="admin"?"خفّضه":"رقّيه لأدمن")+'</button>' +
+        '<button class="btn ghost small danger" onclick="deleteLocalUser(\''+esc(u.username)+'\')">حذف</button></div></div>';
+    });
+    html += '</div>';
+  }
+  html += '</div></div>';
+  return html;
+}
+function submitAddUser(e){
+  e.preventDefault();
+  var f = e.target;
+  var username = f.username.value.trim();
+  if(!username || !f.password.value) return false;
+  hashPassword(f.password.value).then(function(hash){
+    var auth = loadAuth();
+    if(auth.users.some(function(u){ return u.username===username; })){ showToast("الاسم ده مستخدم قبل كده"); return; }
+    auth.users.push({username:username, passwordHash:hash, role:f.role.value});
+    saveAuth(auth);
+    renderTabContent();
+    showToast("اتضاف المستخدم "+username);
+  });
+  return false;
+}
+function toggleLocalUserRole(username){
+  var auth = loadAuth();
+  auth.users = auth.users.map(function(u){ return u.username===username ? Object.assign({},u,{role: u.role==="admin"?"staff":"admin"}) : u; });
+  saveAuth(auth);
+  renderTabContent();
+}
+function deleteLocalUser(username){
+  if(!requireAdmin()) return;
+  var auth = loadAuth();
+  auth.users = auth.users.filter(function(u){ return u.username !== username; });
+  saveAuth(auth);
+  renderTabContent();
+}
+
+var CLOCK_TIMER = null;
+function tickClock(){
+  var el = document.getElementById("live-clock");
+  if(!el) return; // page not rendered yet (e.g. login screen) — stop silently
+  var now = new Date();
+  var d = now.toLocaleDateString("ar-EG", {day:"2-digit",month:"2-digit",year:"numeric"});
+  var t = now.toLocaleTimeString("ar-EG", {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  el.textContent = d + " — " + t;
+}
+if(!CLOCK_TIMER) CLOCK_TIMER = setInterval(tickClock, 1000);
+
+
+function exportBackup(){
+  var blob = new Blob([JSON.stringify(DATA, null, 2)], {type:"application/json"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "نسخة-احتياطية-" + todayISO() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast("تم تنزيل النسخة الاحتياطية");
+}
+
+function downloadCSV(filename, headers, rows){
+  var csv = "\uFEFF" + headers.join(";") + "\r\n";
+  rows.forEach(function(r){
+    csv += r.map(function(v){
+      v = (v===undefined||v===null) ? "" : String(v);
+      if(v.indexOf(";")!==-1 || v.indexOf('"')!==-1 || v.indexOf("\n")!==-1){
+        v = '"' + v.replace(/"/g,'""') + '"';
+      }
+      return v;
+    }).join(";") + "\r\n";
+  });
+  var blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  showToast("تم تنزيل " + filename);
+}
+function exportInventoryCSV(){
+  var rows = DATA.inventory.map(function(i){ return [i.name, i.type, i.qty, i.unit, i.costPrice, i.sellPrice, i.low]; });
+  downloadCSV("المخزون-"+todayISO()+".csv", ["الصنف","النوع","الكمية","الوحدة","سعر التكلفة","سعر البيع","حد التنبيه"], rows);
+}
+function exportSalesCSV(){
+  var rows = [];
+  DATA.sales.forEach(function(s){
+    s.lines.forEach(function(l){
+      rows.push([s.invoiceNo, s.date, s.customerName, l.itemName, l.qty, l.price, l.qty*l.price, (s.customerId&&!s.paid)?"دين":"مدفوعة"]);
+    });
+  });
+  downloadCSV("المبيعات-"+todayISO()+".csv", ["رقم الفاتورة","التاريخ","العميل","الصنف","الكمية","السعر","الإجمالي","الحالة"], rows);
+}
+function exportPartiesCSV(kind){
+  var list = kind==="عميل" ? DATA.customers : DATA.suppliers;
+  var rows = [];
+  list.forEach(function(p){
+    (p.ledger&&p.ledger.length ? p.ledger : [{date:"",kind:"",amount:"",note:""}]).forEach(function(l){
+      rows.push([p.name, p.phone||"", p.balance||0, l.date||"", l.kind||"", l.amount||"", l.note||""]);
+    });
+  });
+  downloadCSV((kind==="عميل"?"العملاء":"الموردين")+"-"+todayISO()+".csv", ["الاسم","التليفون","الرصيد الحالي","تاريخ الحركة","نوع الحركة","المبلغ","ملاحظة"], rows);
+}
+function exportFarmExpensesCSV(){
+  var rows = [];
+  DATA.farms.forEach(function(f){
+    f.expenses.forEach(function(e){ rows.push([f.name, e.date, e.type, e.desc, e.qty||"", e.amount, e.settled?"اتصفت":"لسه"]); });
+  });
+  downloadCSV("مصروفات-المزارع-"+todayISO()+".csv", ["المزرعة","التاريخ","النوع","البيان","الكمية","المبلغ","الحالة"], rows);
+}
+function exportProfitCSV(){
+  var rows = DATA.profitLog.map(function(p){ return [p.date, p.kind, p.amount, p.note]; });
+  downloadCSV("الأرباح-"+todayISO()+".csv", ["التاريخ","النوع","المبلغ","ملاحظة"], rows);
+}
+function exportLedgerCSV(){
+  // One clean row per movement, across every item — matches the item-card
+  // ledger table structure exactly, no combined/merged cells.
+  var moves = [];
+  DATA.purchases.forEach(function(p){
+    moves.push([p.txNo||"", p.date, fmtDay(p.date), "استلام بضاعة", p.supplierName||"بدون مورد", p.itemName, "", p.qty, "", p.costPrice]);
+  });
+  DATA.sales.forEach(function(s){
+    s.lines.forEach(function(l){
+      moves.push([s.txNo||"", s.date, fmtDay(s.date), "بيع", s.customerName, l.itemName, l.qty, "", l.price, l.costPriceAtSale]);
+    });
+  });
+  DATA.farms.forEach(function(f){
+    f.expenses.forEach(function(e){
+      if(e.type==="بضاعة") moves.push([e.txNo||"", e.date, fmtDay(e.date), "صرف على مزرعة", f.name, e.desc, e.qty, "", e.sellPrice, e.costPrice]);
+      else moves.push([e.txNo||"", e.date, fmtDay(e.date), "مصروف نقدي على مزرعة", f.name, e.desc, "", "", "", e.amount]);
+    });
+  });
+  DATA.shopExpenses.forEach(function(e){
+    moves.push([e.txNo||"", e.date, fmtDay(e.date), "مصروف على الحلقة", "-", e.desc, "", "", "", e.amount]);
+  });
+  moves.sort(function(a,b){ return (Number(a[0])||0) - (Number(b[0])||0); });
+  downloadCSV("دفتر-العمليات-"+todayISO()+".csv",
+    ["رقم العملية","التاريخ","اليوم","البيان","الجهة","الصنف/الوصف","صرف","استلام","سعر البيع","سعر الشراء/المبلغ"],
+    moves);
+}
+
+function importBackup(file){
+  var reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      var parsed = JSON.parse(e.target.result);
+      if(!parsed || typeof parsed !== "object") throw new Error("bad file");
+      DATA = Object.assign(emptyData(), parsed);
+      save();
+      render();
+      showToast("تم استرجاع النسخة الاحتياطية");
+    }catch(err){
+      showToast("الملف ده مش نسخة احتياطية صالحة");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   UI transient state (not persisted)
+============================================================ */
+var APP_VERSION = "v22";
+
+var UI = {
+  tab: "dash",
+  toastMsg: null,
+  toastTimer: null,
+  printInvoice: null,
+  goodsMode: "existing",
+  farmsSelectedId: null,
+  farmSection: "expenses",
+  farmExpType: "بضاعة",
+  dayForms: {},
+  closeForms: {},
+  salesCart: [],
+  editingItem: null,
+  openParty: {},
+  reportsFrom: todayISO().slice(0,8) + "01",
+  reportsTo: todayISO(),
+  reportsItemId: null,
+  addingFarm: false,
+  quickAddCtx: null, // {kind:'supplier'|'item', targetSelectName, types}
+  search: {} // per-tab search text, e.g. search.customers, search.goods
+};
+
+// Safety net: if any click/submit handler throws an unexpected error,
+// don't leave the screen stuck silently out of sync — surface it and
+// re-render the current tab from the real in-memory data immediately.
+window.onerror = function(msg){
+  try{
+    showToast("حصل خطأ غير متوقع — اتظبطت الشاشة");
+    closeReceiptModal();
+    render();
+  }catch(e){}
+  return true;
+};
+
+function matchesSearch(text, query){
+  if(!query) return true;
+  return String(text||"").toLowerCase().indexOf(query.toLowerCase()) !== -1;
+}
+function searchBarHTML(key, placeholder){
+  var val = UI.search[key] || "";
+  return '<div class="search-bar"><input type="text" placeholder="'+esc(placeholder)+'" value="'+esc(val)+'" oninput="setSearch(\''+key+'\', this.value)"></div>';
+}
+function setSearch(key, value){
+  UI.search[key] = value;
+  renderTabContent();
+}
+
+function showToast(msg){
+  UI.toastMsg = msg;
+  renderToast();
+  if(UI.toastTimer) clearTimeout(UI.toastTimer);
+  UI.toastTimer = setTimeout(function(){ UI.toastMsg = null; renderToast(); }, 2400);
+}
+function renderToast(){
+  var el = document.getElementById("toast-holder");
+  if(!el) return;
+  el.innerHTML = UI.toastMsg ? '<div class="toast">' + esc(UI.toastMsg) + '</div>' : "";
+}
+
+/* ============================================================
+   Icons (small inline SVGs)
+============================================================ */
+var ICONS = {
+  ledger: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+  sack: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3h8l1.5 4c1 2.8 1.5 5 1.5 7 0 4-3 6.5-7 6.5S5 18 5 14c0-2 .5-4.2 1.5-7L8 3Z"/><path d="M9 3c0 1.2.5 2 3 2s3-.8 3-2"/></svg>',
+  farm: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 21V10l6-4 6 4v11"/><path d="M9 21v-6h4v6M15 21V8l4 2v11"/></svg>',
+  fish: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12c3-4 8-6 13-4 2 .8 3.5 2.2 5 4-1.5 1.8-3 3.2-5 4-5 2-10 0-13-4Z"/><circle cx="16.2" cy="10.6" r=".9" fill="currentColor" stroke="none"/><path d="M3 12l-2-3m2 3l-2 3"/></svg>',
+  users: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="8.5" r="2.3"/><path d="M15.5 14.2c2.7.4 5 2.6 5 5.8"/></svg>',
+  truck: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="7" width="12" height="9" rx="1"/><path d="M13.5 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
+};
+
+/* ============================================================
+   Business logic — Inventory / Goods
+============================================================ */
+function receiveGoods(opts){
+  var qty = Number(opts.qty), costPrice = Number(opts.costPrice), sellPrice = Number(opts.sellPrice) || costPrice;
+  var item;
+  if(opts.itemId){
+    DATA.inventory = DATA.inventory.map(function(i){
+      if(i.id !== opts.itemId) return i;
+      var newQty = i.qty + qty;
+      var newCost = newQty > 0 ? (i.qty*i.costPrice + qty*costPrice) / newQty : costPrice;
+      item = Object.assign({}, i, {qty:newQty, costPrice:newCost, sellPrice: sellPrice || i.sellPrice});
+      return item;
+    });
+  } else {
+    item = Object.assign({id:uid()}, opts.newItem, {qty:qty, costPrice:costPrice, sellPrice:sellPrice, low:Number(opts.newItem.low)||0});
+    DATA.inventory.push(item);
+  }
+  var supplierName = "بدون مورد";
+  if(opts.supplierId){
+    var amount = qty * costPrice;
+    DATA.suppliers = DATA.suppliers.map(function(s){
+      if(s.id !== opts.supplierId) return s;
+      supplierName = s.name;
+      return Object.assign({}, s, {
+        balance: (s.balance||0) + amount,
+        ledger: [{id:uid(), date:opts.date||todayISO(), kind:"شراء", amount:amount, note: item.name + " (" + fmt(qty) + " " + item.unit + ")"}].concat(s.ledger||[])
+      });
+    });
+  }
+  var purchaseRec = {id:uid(), txNo:nextTxNo(), ts:Date.now(), date:opts.date||todayISO(), itemId:item.id, itemName:item.name, qty:qty, costPrice:costPrice, sellPrice:sellPrice, supplierId:opts.supplierId||null, supplierName:supplierName, note:opts.note||""};
+  DATA.purchases.unshift(purchaseRec);
+  save();
+  persistNewPurchase(purchaseRec);
+  showToast("تم استلام " + fmt(qty) + " " + item.unit + " " + item.name);
+}
+function updateInventoryItem(item){
+  DATA.inventory = DATA.inventory.map(function(i){ return i.id === item.id ? item : i; });
+  save();
+}
+function deleteInventoryItem(id){
+  DATA.inventory = DATA.inventory.filter(function(i){ return i.id !== id; });
+  save();
+}
+function quickAddItem(item){
+  DATA.inventory.push(item);
+  save();
+}
+
+/* ============================================================
+   Business logic — Suppliers / Customers
+============================================================ */
+function saveSupplier(s){
+  var exists = s.id && DATA.suppliers.some(function(x){ return x.id === s.id; });
+  if(exists) DATA.suppliers = DATA.suppliers.map(function(x){ return x.id === s.id ? Object.assign({}, x, s) : x; });
+  else DATA.suppliers.push(Object.assign({}, s, {id: s.id || uid(), balance:0, ledger:[]}));
+  save();
+}
+function deleteSupplier(id){
+  var s = DATA.suppliers.find(function(x){ return x.id===id; });
+  DATA.suppliers = DATA.suppliers.filter(function(x){ return x.id !== id; });
+  save();
+  logActivity("حذف مورد: " + (s?s.name:id));
+}
+function supplierPayment(id, amount, note, date){
+  amount = Number(amount);
+  var s0 = DATA.suppliers.find(function(x){ return x.id===id; });
+  DATA.suppliers = DATA.suppliers.map(function(s){
+    if(s.id !== id) return s;
+    return Object.assign({}, s, {
+      balance: (s.balance||0) - amount,
+      ledger: [{id:uid(), ts:Date.now(), date:date||todayISO(), kind:"سداد", amount:amount, note:note||""}].concat(s.ledger||[])
+    });
+  });
+  save();
+  logActivity("سداد للمورد " + (s0?s0.name:id) + ": " + fmt(amount) + " ج");
+}
+function saveCustomer(c){
+  var exists = c.id && DATA.customers.some(function(x){ return x.id === c.id; });
+  if(exists) DATA.customers = DATA.customers.map(function(x){ return x.id === c.id ? Object.assign({}, x, c) : x; });
+  else DATA.customers.push(Object.assign({}, c, {id: c.id || uid(), balance:0, ledger:[]}));
+  save();
+}
+function deleteCustomer(id){
+  var c = DATA.customers.find(function(x){ return x.id===id; });
+  DATA.customers = DATA.customers.filter(function(x){ return x.id !== id; });
+  save();
+  logActivity("حذف عميل: " + (c?c.name:id));
+}
+function customerPayment(id, amount, note, date){
+  amount = Number(amount);
+  var c0 = DATA.customers.find(function(x){ return x.id===id; });
+  DATA.customers = DATA.customers.map(function(c){
+    if(c.id !== id) return c;
+    return Object.assign({}, c, {
+      balance: (c.balance||0) - amount,
+      ledger: [{id:uid(), ts:Date.now(), date:date||todayISO(), kind:"تحصيل", amount:amount, note:note||""}].concat(c.ledger||[])
+    });
+  });
+  save();
+  logActivity("تحصيل من العميل " + (c0?c0.name:id) + ": " + fmt(amount) + " ج");
+}
+
+/* ============================================================
+   Business logic — Farms
+============================================================ */
+function saveFarm(f){
+  var exists = f.id && DATA.farms.some(function(x){ return x.id === f.id; });
+  if(exists) DATA.farms = DATA.farms.map(function(x){ return x.id === f.id ? Object.assign({}, x, f) : x; });
+  else { var nf = Object.assign({}, f, {id: uid(), expenses:[], cycles:[], ledger:[], fishStock:[]}); DATA.farms.push(nf); UI.farmsSelectedId = nf.id; logActivity("إضافة مزرعة: "+nf.name); }
+  save();
+}
+function deleteFarm(id){
+  var f0 = DATA.farms.find(function(x){ return x.id===id; });
+  DATA.farms = DATA.farms.filter(function(f){ return f.id !== id; });
+  if(UI.farmsSelectedId === id) UI.farmsSelectedId = DATA.farms[0] ? DATA.farms[0].id : null;
+  save();
+  logActivity("حذف مزرعة: " + (f0?f0.name:id));
+}
+function addFarmGoodsExpense(farmId, opts){
+  // Draws stock from the shop's own inventory (already purchased from a
+  // supplier earlier via the Goods tab) instead of creating a fresh
+  // supplier purchase at this moment.
+  var qty = Number(opts.qty), sellPrice = Number(opts.sellPrice);
+  var farm = DATA.farms.find(function(f){ return f.id === farmId; });
+  var item = DATA.inventory.find(function(i){ return i.id === opts.itemId; });
+  if(!item) return;
+  var costPrice = item.costPrice;
+  var amount = qty*sellPrice, profit = qty*(sellPrice-costPrice);
+  DATA.inventory = DATA.inventory.map(function(i){ return i.id===item.id ? Object.assign({}, i, {qty: Math.max(0, i.qty-qty)}) : i; });
+  var expense = {id:uid(), txNo:nextTxNo(), ts:Date.now(), date:opts.date||todayISO(), type:"بضاعة", desc:item.name, unit:item.unit, qty:qty, costPrice:costPrice, sellPrice:sellPrice, amount:amount, itemId:item.id, settled:false};
+  DATA.farms = DATA.farms.map(function(f){ return f.id === farmId ? Object.assign({}, f, {expenses:[expense].concat(f.expenses)}) : f; });
+  var profitEntry = {id:uid(), date:opts.date||todayISO(), kind:"علف وزريعة", amount:profit, farmId:farmId, itemId:item.id, note: item.name + " - " + farm.name};
+  DATA.profitLog.unshift(profitEntry);
+  save();
+  persistNewProfitEntries([profitEntry]);
+  logActivity("مصروف بضاعة على "+farm.name+": "+item.name+" × "+fmt(qty));
+  showToast("اتخصم " + fmt(qty) + " " + item.unit + " " + item.name + " من رصيدك على " + farm.name);
+}
+function addFarmCashExpense(farmId, opts){
+  var amount = Number(opts.amount);
+  var expense = {id:uid(), txNo:nextTxNo(), ts:Date.now(), date:opts.date||todayISO(), type:"نقدي", desc:opts.note||"مصروف نقدي", amount:amount, settled:false};
+  DATA.farms = DATA.farms.map(function(f){ return f.id === farmId ? Object.assign({}, f, {expenses:[expense].concat(f.expenses)}) : f; });
+  save();
+  showToast("اتسجل المصروف");
+}
+function openCycle(farmId, startDate){
+  var cycle = {id:uid(), startDate:startDate||todayISO(), status:"open", days:[], closeDate:null, totalKg:0, totalValue:0, totalExpenses:0, net:0};
+  DATA.farms = DATA.farms.map(function(f){ return f.id === farmId ? Object.assign({}, f, {cycles:[cycle].concat(f.cycles)}) : f; });
+  save();
+}
+function addHarvestDay(farmId, cycleId, opts){
+  var boxes = Number(opts.boxes), boxWeight = Number(opts.boxWeight), price = Number(opts.price);
+  var commissionPercent = Number(opts.commissionPercent)||0;
+  var kg = boxes*boxWeight;
+  var farm = DATA.farms.find(function(f){ return f.id === farmId; });
+  var fishType = (opts.fishType||"").trim();
+  if(!fishType) return;
+
+  var day = {id:uid(), txNo:nextTxNo(), ts:Date.now(), date:opts.date||todayISO(), boxes:boxes, boxWeight:boxWeight, kg:kg, price:price, commissionPercent:commissionPercent, itemName:fishType, farmId:farmId, cycleId:cycleId};
+  DATA.farms = DATA.farms.map(function(f){
+    if(f.id !== farmId) return f;
+    var stock = f.fishStock || [];
+    var existing = stock.find(function(s){ return s.itemName === fishType; });
+    var newStock;
+    if(existing){
+      newStock = stock.map(function(s){ return s.itemName===fishType ? Object.assign({},s,{qty:s.qty+kg, sellPrice:price, commissionPercent:commissionPercent}) : s; });
+    } else {
+      newStock = stock.concat([{id:uid(), itemName:fishType, unit:"كيلو", qty:kg, sellPrice:price, commissionPercent:commissionPercent}]);
+    }
+    return Object.assign({}, f, {fishStock:newStock, cycles: f.cycles.map(function(c){ return c.id===cycleId ? Object.assign({},c,{days:c.days.concat([day])}) : c; })});
+  });
+  save();
+  showToast("اتضاف " + fmt(kg) + " كيلو " + fishType + " لرصيد " + farm.name + " — جاهز للبيع للعملاء");
+}
+function deleteHarvestDay(farmId, cycleId, dayId){
+  var farm = DATA.farms.find(function(f){ return f.id === farmId; });
+  var cycle = farm.cycles.find(function(c){ return c.id === cycleId; });
+  var day = cycle.days.find(function(d){ return d.id === dayId; });
+  DATA.farms = DATA.farms.map(function(f){
+    if(f.id !== farmId) return f;
+    var newStock = (f.fishStock||[]).map(function(s){
+      return (day && s.itemName===day.itemName) ? Object.assign({},s,{qty: Math.max(0, s.qty-day.kg)}) : s;
+    });
+    return Object.assign({}, f, {fishStock:newStock, cycles: f.cycles.map(function(c){ return c.id===cycleId ? Object.assign({},c,{days:c.days.filter(function(d){return d.id!==dayId;})}) : c; })});
+  });
+  save();
+}
+function closeCycle(farmId, cycleId){
+  var farm = DATA.farms.find(function(f){ return f.id === farmId; });
+  var cycle = farm.cycles.find(function(c){ return c.id === cycleId; });
+  var totalKg = cycle.days.reduce(function(a,d){ return a+d.kg; }, 0);
+  var totalValue = cycle.days.reduce(function(a,d){ return a+d.kg*d.price; }, 0);
+  var unsettled = farm.expenses.filter(function(e){ return !e.settled; });
+  var totalExpenses = unsettled.reduce(function(a,e){ return a+e.amount; }, 0);
+  var net = totalValue - totalExpenses;
+
+  DATA.farms = DATA.farms.map(function(f){
+    if(f.id !== farmId) return f;
+    return Object.assign({}, f, {
+      expenses: f.expenses.map(function(e){ return e.settled ? e : Object.assign({},e,{settled:true, cycleId:cycleId}); }),
+      cycles: f.cycles.map(function(c){ return c.id===cycleId ? Object.assign({},c,{status:"closed", closeDate: todayISO(), totalKg:totalKg, totalValue:totalValue, totalExpenses:totalExpenses, net:net}) : c; }),
+      ledger: [{id:uid(), txNo:nextTxNo(), date:todayISO(), kind:"تصفية دورة", amount:net, note: fmt(totalKg) + " كيلو — تصفية دورة حصاد"}].concat(f.ledger||[])
+    });
+  });
+  save();
+  logActivity("تصفية دورة حصاد لمزرعة " + farm.name + " — صافي " + fmt(net) + " ج");
+  showToast("اتقفلت الدورة — صافي مستحق للمزرعة " + fmt(net) + " ج");
+}
+function payFarm(farmId, amount, note, date){
+  amount = Number(amount);
+  var f0 = DATA.farms.find(function(x){ return x.id===farmId; });
+  DATA.farms = DATA.farms.map(function(f){
+    if(f.id !== farmId) return f;
+    return Object.assign({}, f, {ledger:[{id:uid(), txNo:nextTxNo(), ts:Date.now(), date:date||todayISO(), kind:"دفعة للمزرعة", amount:-amount, note:note||""}].concat(f.ledger||[])});
+  });
+  save();
+  logActivity("دفعة لمزرعة " + (f0?f0.name:farmId) + ": " + fmt(amount) + " ج");
+}
+
+/* ============================================================
+   Business logic — Selling a farm's own fish to a customer.
+   The shop's profit here is a commission percentage on the sale,
+   not a cost/sell price difference — the rest belongs to the farm.
+============================================================ */
+function finalizeFarmFishSale(farmId, opts){
+  var farm = DATA.farms.find(function(f){ return f.id === farmId; });
+  if(!farm) return null;
+  var qty = Number(opts.qty), price = Number(opts.price), commissionPercent = Number(opts.commissionPercent)||0;
+  var stock = (farm.fishStock||[]).find(function(s){ return s.itemName === opts.fishType; });
+  if(!stock || stock.qty - qty < -0.0001){
+    showToast("الرصيد المتاح من " + opts.fishType + " في " + farm.name + " هو " + fmt(stock?stock.qty:0) + " كيلو بس — مينفعش تبيع أكتر من كده");
+    return null;
+  }
+  if(!opts.customerId){
+    showToast("لازم تختار أو تضيف عميل قبل إصدار الفاتورة");
+    return null;
+  }
+  var dateError = validateNotFutureDate(opts.date);
+  if(dateError){ showToast(dateError); return null; }
+
+  DATA.farms = DATA.farms.map(function(f){
+    if(f.id !== farmId) return f;
+    return Object.assign({}, f, {fishStock: (f.fishStock||[]).map(function(s){ return s.itemName===opts.fishType ? Object.assign({},s,{qty:s.qty-qty}) : s; })});
+  });
+
+  var total = qty*price;
+  var commissionAmount = total*(commissionPercent/100);
+  var invoiceNo = DATA.nextInvoiceNo;
+  var line = {itemId:null, itemName:opts.fishType, qty:qty, price:price, costPriceAtSale:0, itemType:"سمك", farmId:farmId, commissionPercent:commissionPercent, commissionAmount:commissionAmount};
+  var saleRec = {id:uid(), txNo:nextTxNo(), ts:Date.now(), invoiceNo:invoiceNo, date:opts.date||todayISO(), customerId:opts.customerId, customerName:opts.customerName, lines:[line], total:total, paid:opts.paid, farmFishSale:true, farmId:farmId, farmName:farm.name};
+
+  DATA.customers = DATA.customers.map(function(c){
+    if(c.id !== opts.customerId) return c;
+    var balanceDelta = opts.paid ? 0 : total;
+    return Object.assign({}, c, {
+      balance: (c.balance||0) + balanceDelta,
+      ledger: [{id:uid(), ts:saleRec.ts, date:saleRec.date, kind: opts.paid ? "بيع كاش" : "بيع دين", amount:total, note:"فاتورة رقم " + invoiceNo + " — سمك " + farm.name, saleId:saleRec.id}].concat(c.ledger||[])
+    });
+  });
+
+  DATA.sales.unshift(saleRec);
+  DATA.nextInvoiceNo = invoiceNo+1;
+
+  var profitEntry = {id:uid(), date:saleRec.date, kind:"عمولة سمك", amount:commissionAmount, farmId:farmId, note:"عمولة بيع " + opts.fishType + " - " + farm.name + " (فاتورة #" + invoiceNo + ")"};
+  DATA.profitLog.unshift(profitEntry);
+
+  save();
+  persistNewSale(saleRec);
+  persistNewProfitEntries([profitEntry]);
+  logActivity("بيع سمك من مزرعة " + farm.name + ": " + opts.fishType + " × " + fmt(qty));
+  showToast("تم إصدار فاتورة رقم " + invoiceNo);
+  return saleRec;
+}
+
+/* ============================================================
+   Business logic — Shop's own general expenses (rent, ice,
+   labor, etc.) — deducted from overall profit in Reports
+============================================================ */
+function addShopExpense(opts){
+  var expense = {id:uid(), txNo:nextTxNo(), ts:Date.now(), date:opts.date||todayISO(), desc:opts.desc, amount:Number(opts.amount)};
+  DATA.shopExpenses.unshift(expense);
+  save();
+  logActivity("مصروف حلقة: " + opts.desc + " — " + fmt(Number(opts.amount)) + " ج");
+  showToast("اتسجل مصروف الحلقة");
+}
+function deleteShopExpense(id){
+  DATA.shopExpenses = DATA.shopExpenses.filter(function(e){ return e.id !== id; });
+  save();
+}
+function saveShopInfo(name, subtitle, phone, address, logo){
+  var current = DATA.shopInfo || {};
+  DATA.shopInfo = {name:name||"", subtitle:subtitle||"", phone:phone||"", address:address||"", logo: (logo!==undefined ? logo : current.logo) || ""};
+  save();
+}
+
+/* ============================================================
+   Business logic — Employees & payroll
+============================================================ */
+function saveEmployee(emp){
+  var exists = emp.id && DATA.employees.some(function(x){ return x.id === emp.id; });
+  if(exists) DATA.employees = DATA.employees.map(function(x){ return x.id === emp.id ? Object.assign({}, x, emp) : x; });
+  else DATA.employees.push(Object.assign({}, emp, {id: uid()}));
+  save();
+}
+function deleteEmployee(id){
+  DATA.employees = DATA.employees.filter(function(e){ return e.id !== id; });
+  save();
+}
+function payStaff(employeeId, opts){
+  var emp = DATA.employees.find(function(e){ return e.id === employeeId; });
+  if(!emp) return;
+  var amount = Number(opts.amount);
+  var date = opts.date || todayISO();
+  var txn = nextTxNo();
+  DATA.staffPayments.unshift({id:uid(), txNo:txn, employeeId:employeeId, date:date, amount:amount, note:opts.note||""});
+  // Every payroll payment automatically counts as a shop expense
+  DATA.shopExpenses.unshift({id:uid(), txNo:txn, date:date, desc:"مرتب/يومية — "+emp.name, amount:amount, isPayroll:true, employeeId:employeeId});
+  save();
+  showToast("اتسجل صرف " + fmt(amount) + " ج لـ " + emp.name);
+}
+
+/* ============================================================
+   Business logic — Sales
+============================================================ */
+function validateStockForLines(lines){
+  // Returns null if all lines are fine, or an Arabic error message
+  // describing the first item that doesn't have enough stock.
+  var seen = {};
+  for(var i=0;i<lines.length;i++){
+    var l = lines[i];
+    var item = DATA.inventory.find(function(x){ return x.id === l.itemId; });
+    if(!item) return "الصنف مش موجود في المخزون";
+    var already = seen[l.itemId] || 0;
+    var need = already + Number(l.qty);
+    if(item.qty - need < -0.0001){
+      return "الرصيد المتاح من " + item.name + " هو " + fmt(item.qty) + " " + item.unit + " بس — مينفعش تصرف أكتر من كده";
+    }
+    seen[l.itemId] = need;
+  }
+  return null;
+}
+function finalizeSale(opts){
+  var stockError = validateStockForLines(opts.lines);
+  if(stockError){ showToast(stockError); return null; }
+  var invoiceNo = DATA.nextInvoiceNo;
+  var finalLines = opts.lines.map(function(l){
+    var item = DATA.inventory.find(function(i){ return i.id === l.itemId; });
+    DATA.inventory = DATA.inventory.map(function(i){ return i.id===l.itemId ? Object.assign({},i,{qty:Math.max(0, i.qty-l.qty)}) : i; });
+    return Object.assign({}, l, {costPriceAtSale: item?item.costPrice:0, itemType: item?item.type:""});
+  });
+  var total = finalLines.reduce(function(a,l){ return a+l.qty*l.price; }, 0);
+  var saleRec = {id:uid(), txNo:nextTxNo(), ts:Date.now(), invoiceNo:invoiceNo, date:opts.date||todayISO(), customerId:opts.customerId||null, customerName:opts.customerName||"بيع نقدي", lines:finalLines, total:total, paid:opts.paid};
+
+  if(opts.customerId){
+    DATA.customers = DATA.customers.map(function(c){
+      if(c.id !== opts.customerId) return c;
+      var balanceDelta = opts.paid ? 0 : total;
+      return Object.assign({}, c, {
+        balance: (c.balance||0) + balanceDelta,
+        ledger: [{id:uid(), ts:saleRec.ts, date:saleRec.date, kind: opts.paid ? "بيع كاش" : "بيع دين", amount:total, note:"فاتورة رقم " + invoiceNo, saleId:saleRec.id}].concat(c.ledger||[])
+      });
+    });
+  }
+
+  var newProfitEntries = [];
+  finalLines.forEach(function(l){
+    var srcItem = DATA.inventory.find(function(i){ return i.id === l.itemId; });
+    var pe = {id:uid(), date:saleRec.date, kind:l.itemType||"أخرى", amount:(l.price-l.costPriceAtSale)*l.qty, note:"فاتورة " + invoiceNo + " — " + l.itemName, farmId: (srcItem&&srcItem.farmId)?srcItem.farmId:null, itemId:l.itemId};
+    DATA.profitLog.unshift(pe);
+    newProfitEntries.push(pe);
+  });
+
+  DATA.sales.unshift(saleRec);
+  DATA.nextInvoiceNo = invoiceNo+1;
+  save();
+  persistNewSale(saleRec);
+  persistNewProfitEntries(newProfitEntries);
+  logActivity("فاتورة بيع #" + invoiceNo + " لـ" + saleRec.customerName + ": " + fmt(total) + " ج" + (opts.paid?" (كاش)":" (آجل)"));
+  showToast("تم إصدار فاتورة رقم " + invoiceNo);
+  return saleRec;
+}
+function deleteSale(id){
+  var s = DATA.sales.find(function(x){ return x.id===id; });
+  DATA.sales = DATA.sales.filter(function(x){ return x.id !== id; });
+  save();
+  persistDeleteSale(id);
+  logActivity("حذف فاتورة #" + (s?s.invoiceNo:id));
+}
+
+/* ============================================================
+   Render helpers
+============================================================ */
+function statCard(label, value, tone){
+  return '<div class="stat-card ' + (tone==='rust'?'rust':'') + '"><div class="stat-label">' + esc(label) + '</div><div class="stat-value">' + value + '</div></div>';
+}
+function emptyMsg(text){ return '<div class="empty">' + esc(text) + '</div>'; }
+
+function supplierOptions(selectedId, includeEmpty){
+  var html = includeEmpty ? '<option value="">بدون مورد</option>' : "";
+  DATA.suppliers.forEach(function(s){
+    html += '<option value="' + s.id + '"' + (s.id===selectedId?" selected":"") + '>' + esc(s.name) + '</option>';
+  });
+  html += '<option value="__new__">+ مورد جديد</option>';
+  return html;
+}
+function supplierPickerHTML(name, selectedId, includeEmpty){
+  return '' +
+    '<select name="'+name+'" class="picker-select" data-picker="supplier" data-target="'+name+'" onchange="handlePickerChange(this)">' +
+      supplierOptions(selectedId, includeEmpty !== false) +
+    '</select>' +
+    '<div class="inline-add" id="inline-'+name+'" style="display:none">' +
+      '<input type="text" placeholder="اسم المورد" id="'+name+'_new_name">' +
+      '<input type="text" placeholder="تليفون (اختياري)" id="'+name+'_new_phone">' +
+      '<div class="inline-add-btns">' +
+        '<button type="button" class="btn primary small" onclick="quickSaveSupplier(\''+name+'\')">حفظ واختيار</button>' +
+        '<button type="button" class="btn ghost small" onclick="cancelInlineAdd(\''+name+'\')">إلغاء</button>' +
+      '</div>' +
+    '</div>';
+}
+function customerOptions(selectedId, includeEmpty){
+  var html = includeEmpty ? '<option value="">-- اختار العميل --</option>' : "";
+  DATA.customers.forEach(function(c){
+    html += '<option value="' + c.id + '"' + (c.id===selectedId?" selected":"") + '>' + esc(c.name) + '</option>';
+  });
+  html += '<option value="__new__">+ عميل جديد</option>';
+  return html;
+}
+function fishTypePickerHTML(name, selectedValue){
+  var html = '<select name="'+name+'" data-picker="fishtype" data-target="'+name+'" onchange="handlePickerChange(this)">';
+  html += '<option value="">-- اختار نوع السمك --</option>';
+  (DATA.fishTypes||[]).forEach(function(t){ html += '<option value="'+esc(t)+'"'+(t===selectedValue?" selected":"")+'>'+esc(t)+'</option>'; });
+  html += '<option value="__new__">+ نوع جديد</option>';
+  html += '</select>';
+  html += '<div class="inline-add" id="inline-'+name+'" style="display:none">' +
+    '<input type="text" placeholder="اسم نوع السمك الجديد" id="'+name+'_new_name">' +
+    '<div class="inline-add-btns">' +
+      '<button type="button" class="btn primary small" onclick="quickSaveFishType(\''+name+'\')">حفظ واختيار</button>' +
+      '<button type="button" class="btn ghost small" onclick="cancelInlineAdd(\''+name+'\')">إلغاء</button>' +
+    '</div>' +
+  '</div>';
+  return html;
+}
+function quickSaveFishType(name){
+  var nameVal = document.getElementById(name+"_new_name").value.trim();
+  if(!nameVal) return;
+  if((DATA.fishTypes||[]).indexOf(nameVal) === -1){
+    DATA.fishTypes = (DATA.fishTypes||[]).concat([nameVal]);
+    save();
+  }
+  var sel = document.querySelector('select[name="'+name+'"]');
+  var opt = document.createElement("option");
+  opt.value = nameVal; opt.textContent = nameVal;
+  sel.insertBefore(opt, sel.lastElementChild);
+  sel.value = nameVal;
+  document.getElementById("inline-"+name).style.display = "none";
+  showToast("تم إضافة نوع السمك " + nameVal);
+}
+function customerPickerHTML(name, selectedId, includeEmpty){
+  return '' +
+    '<select name="'+name+'" class="picker-select" data-picker="customer" data-target="'+name+'" onchange="handlePickerChange(this)">' +
+      customerOptions(selectedId, includeEmpty !== false) +
+    '</select>' +
+    '<div class="inline-add" id="inline-'+name+'" style="display:none">' +
+      '<input type="text" placeholder="اسم العميل" id="'+name+'_new_name">' +
+      '<input type="text" placeholder="تليفون (اختياري)" id="'+name+'_new_phone">' +
+      '<div class="inline-add-btns">' +
+        '<button type="button" class="btn primary small" onclick="quickSaveCustomer(\''+name+'\')">حفظ واختيار</button>' +
+        '<button type="button" class="btn ghost small" onclick="cancelInlineAdd(\''+name+'\')">إلغاء</button>' +
+      '</div>' +
+    '</div>';
+}
+function itemOptions(selectedId, types, farmFilterId){
+  var list = types ? DATA.inventory.filter(function(i){ return types.indexOf(i.type) !== -1; }) : DATA.inventory;
+  if(farmFilterId) list = list.filter(function(i){ return !i.farmId || i.farmId === farmFilterId; });
+  var html = '<option value="">اختار الصنف</option>';
+  list.forEach(function(i){
+    html += '<option value="' + i.id + '"' + (i.id===selectedId?" selected":"") + '>' + esc(i.name) + ' (' + esc(i.type) + ')</option>';
+  });
+  html += '<option value="__new__">+ صنف جديد</option>';
+  return html;
+}
+function itemPickerHTML(name, selectedId, types, farmFilterId){
+  var typeOpts = (types || ["سمك","علف","زريعة","أخرى"]).map(function(t){ return '<option value="'+t+'">'+t+'</option>'; }).join("");
+  return '' +
+    '<select name="'+name+'" class="picker-select" data-picker="item" data-target="'+name+'" data-types="'+(types?types.join(","):"")+'"'+(farmFilterId?' data-farm="'+farmFilterId+'"':'')+' onchange="handlePickerChange(this)">' +
+      itemOptions(selectedId, types, farmFilterId) +
+    '</select>' +
+    '<div class="inline-add" id="inline-'+name+'" style="display:none">' +
+      '<input type="text" placeholder="اسم الصنف" id="'+name+'_new_name">' +
+      '<div class="field-row">' +
+        '<select id="'+name+'_new_type">'+typeOpts+'</select>' +
+        '<input type="text" placeholder="الوحدة" id="'+name+'_new_unit" value="كيلو">' +
+      '</div>' +
+      '<div class="field-row">' +
+        '<input type="number" placeholder="سعر تكلفة افتراضي" id="'+name+'_new_cost">' +
+        '<input type="number" placeholder="سعر بيع افتراضي" id="'+name+'_new_sell">' +
+      '</div>' +
+      '<div class="inline-add-btns">' +
+        '<button type="button" class="btn primary small" onclick="quickSaveItem(\''+name+'\')">حفظ واختيار</button>' +
+        '<button type="button" class="btn ghost small" onclick="cancelInlineAdd(\''+name+'\')">إلغاء</button>' +
+      '</div>' +
+    '</div>';
+}
+function handlePickerChange(sel){
+  if(sel.value === "__new__"){
+    document.getElementById("inline-"+sel.dataset.target).style.display = "flex";
+  } else {
+    document.getElementById("inline-"+sel.dataset.target).style.display = "none";
+  }
+  if(sel.dataset.picker === "item"){ onItemPicked(sel); }
+}
+function cancelInlineAdd(name){
+  document.getElementById("inline-"+name).style.display = "none";
+  var sel = document.querySelector('select[name="'+name+'"]');
+  if(sel) sel.value = "";
+}
+function quickSaveSupplier(name){
+  var nameVal = document.getElementById(name+"_new_name").value.trim();
+  var phoneVal = document.getElementById(name+"_new_phone").value.trim();
+  if(!nameVal){ return; }
+  var id = uid();
+  saveSupplier({id:id, name:nameVal, phone:phoneVal});
+  var sel = document.querySelector('select[name="'+name+'"]');
+  var opt = document.createElement("option");
+  opt.value = id; opt.textContent = nameVal;
+  sel.insertBefore(opt, sel.lastElementChild);
+  sel.value = id;
+  document.getElementById("inline-"+name).style.display = "none";
+  showToast("تم إضافة المورد " + nameVal);
+}
+function quickSaveCustomer(name){
+  var nameVal = document.getElementById(name+"_new_name").value.trim();
+  var phoneVal = document.getElementById(name+"_new_phone").value.trim();
+  if(!nameVal){ return; }
+  var id = uid();
+  saveCustomer({id:id, name:nameVal, phone:phoneVal});
+  var sel = document.querySelector('select[name="'+name+'"]');
+  var opt = document.createElement("option");
+  opt.value = id; opt.textContent = nameVal;
+  sel.insertBefore(opt, sel.lastElementChild);
+  sel.value = id;
+  document.getElementById("inline-"+name).style.display = "none";
+  showToast("تم إضافة العميل " + nameVal);
+}
+function quickSaveItem(name){
+  var nameVal = document.getElementById(name+"_new_name").value.trim();
+  var typeVal = document.getElementById(name+"_new_type").value;
+  var unitVal = document.getElementById(name+"_new_unit").value.trim() || "كيلو";
+  var costVal = Number(document.getElementById(name+"_new_cost").value) || 0;
+  var sellVal = Number(document.getElementById(name+"_new_sell").value) || 0;
+  if(!nameVal){ return; }
+  var sel = document.querySelector('select[name="'+name+'"]');
+  var farmId = sel.dataset.farm || undefined;
+  var item = {id:uid(), name:nameVal, type:typeVal, unit:unitVal, qty:0, costPrice:costVal, sellPrice:sellVal, low:0};
+  if(farmId) item.farmId = farmId;
+  quickAddItem(item);
+  var opt = document.createElement("option");
+  opt.value = item.id; opt.textContent = nameVal + " (" + typeVal + ")";
+  sel.insertBefore(opt, sel.lastElementChild);
+  sel.value = item.id;
+  document.getElementById("inline-"+name).style.display = "none";
+  onItemPicked(sel, item);
+  showToast("تم إضافة الصنف " + nameVal);
+}
+// autofill unit/cost/sell when an item is picked (used in farm expense form)
+function onItemPicked(sel, itemOverride){
+  if(sel.dataset.target !== "expItem") return;
+  var item = itemOverride || DATA.inventory.find(function(i){ return i.id === sel.value; });
+  if(!item) return;
+  var sellEl = document.querySelector('[name="expSell"]');
+  if(sellEl && item.sellPrice) sellEl.value = item.sellPrice;
+  var stockEl = document.getElementById("expItemStock");
+  if(stockEl) stockEl.textContent = "متاح في المخزون: " + fmt(item.qty) + " " + (item.unit||"") + " — سعر التكلفة: " + fmt(item.costPrice) + " ج";
+}
+
+/* ============================================================
+   Generic receipt / invoice viewer — every sale, farm expense,
+   harvest day and goods purchase can be opened as a receipt
+============================================================ */
+var CURRENT_RECEIPT = null;
+
+function buildReceiptData(kind, id){
+  if(kind === "sale"){
+    var s = DATA.sales.find(function(x){ return x.id === id; });
+    if(!s) return null;
+    var rows = s.lines.map(function(l){
+      var item = DATA.inventory.find(function(i){ return i.id === l.itemId; });
+      var unit = item ? item.unit : "";
+      var qtyLabel = fmt(l.qty) + " " + unit + (l.boxes ? " (" + l.boxes + " بوكس × " + fmt(l.boxWeight) + " كيلو)" : "");
+      return [l.itemName, qtyLabel, fmt(l.price), fmt(l.qty*l.price)];
+    });
+    var custMeta = [{label:"العميل", value:s.customerName}];
+    var custRec = s.customerId ? DATA.customers.find(function(c){ return c.id === s.customerId; }) : null;
+    if(custRec){
+      if(custRec.phone) custMeta.push({label:"تليفون العميل", value:custRec.phone});
+      if(custRec.address) custMeta.push({label:"عنوان العميل", value:custRec.address});
+    }
+    return {
+      title: "فاتورة بيع #" + s.invoiceNo,
+      meta: [{label:"رقم العملية", value:s.txNo||"-"}, {label:"رقم الفاتورة", value:s.invoiceNo}, {label:"التاريخ", value:fmtDate(s.date)+" ("+fmtDay(s.date)+")"}].concat(custMeta),
+      columns: ["الصنف","الكمية","السعر","الإجمالي"],
+      rows: rows,
+      totalLabel: "الإجمالي الكلي", totalValue: fmt(s.total) + " جنيه",
+      statusLine: s.customerId ? (s.paid ? "الحالة: مدفوعة كاش" : "الحالة: آجل (دين على العميل)") : "بيع نقدي"
+    };
+  }
+  if(kind === "farmExpense"){
+    var farm, exp;
+    DATA.farms.some(function(f){ var e = f.expenses.find(function(x){ return x.id===id; }); if(e){ farm=f; exp=e; return true; } return false; });
+    if(!exp) return null;
+    return {
+      title: "إيصال مصروف مزرعة",
+      meta: [{label:"رقم العملية", value:exp.txNo||"-"}, {label:"المزرعة", value:farm.name}, {label:"التاريخ", value:fmtDate(exp.date)+" ("+fmtDay(exp.date)+")"}, {label:"النوع", value:exp.type}],
+      columns: ["البيان","الكمية","سعر التكلفة","سعر البيع","المبلغ"],
+      rows: [[exp.desc, exp.qty?fmt(exp.qty)+" "+(exp.unit||""):"-", exp.costPrice?fmt(exp.costPrice):"-", exp.sellPrice?fmt(exp.sellPrice):"-", fmt(exp.amount)]],
+      totalLabel: "الإجمالي", totalValue: fmt(exp.amount) + " جنيه",
+      statusLine: exp.settled ? "اتصفت في دورة حصاد" : "لسه مش متصفية"
+    };
+  }
+  if(kind === "harvestDay"){
+    var farm2, cycle2, day2;
+    DATA.farms.some(function(f){
+      return f.cycles.some(function(c){
+        var d = c.days.find(function(x){ return x.id===id; });
+        if(d){ farm2=f; cycle2=c; day2=d; return true; }
+        return false;
+      });
+    });
+    if(!day2) return null;
+    return {
+      title: "إيصال يوم حصاد",
+      meta: [{label:"رقم العملية", value:day2.txNo||"-"}, {label:"المزرعة", value:farm2.name}, {label:"التاريخ", value:fmtDate(day2.date)+" ("+fmtDay(day2.date)+")"}, {label:"الصنف", value:day2.itemName||"-"}],
+      columns: ["البوكسات","وزن البوكس","الكيلو","سعر الشراء","القيمة"],
+      rows: [[day2.boxes, fmt(day2.boxWeight)+" كيلو", fmt(day2.kg), fmt(day2.price), fmt(day2.kg*day2.price)]],
+      totalLabel: "القيمة الإجمالية", totalValue: fmt(day2.kg*day2.price) + " جنيه"
+    };
+  }
+  if(kind === "purchase"){
+    var p = DATA.purchases.find(function(x){ return x.id === id; });
+    if(!p) return null;
+    return {
+      title: "إيصال استلام بضاعة",
+      meta: [{label:"رقم العملية", value:p.txNo||"-"}, {label:"التاريخ", value:fmtDate(p.date)+" ("+fmtDay(p.date)+")"}, {label:"المورد", value:p.supplierName||"بدون مورد"}],
+      columns: ["الصنف","الكمية","سعر التكلفة","الإجمالي"],
+      rows: [[p.itemName, fmt(p.qty), fmt(p.costPrice), fmt(p.qty*p.costPrice)]],
+      totalLabel: "الإجمالي", totalValue: fmt(p.qty*p.costPrice) + " جنيه"
+    };
+  }
+  if(kind === "farmPayment"){
+    var farm3, entry3;
+    DATA.farms.some(function(f){ var l = (f.ledger||[]).find(function(x){ return x.id===id; }); if(l){ farm3=f; entry3=l; return true; } return false; });
+    if(!entry3) return null;
+    return {
+      title: entry3.kind,
+      meta: [{label:"رقم العملية", value:entry3.txNo||"-"}, {label:"المزرعة", value:farm3.name}, {label:"التاريخ", value:fmtDateTime(entry3.date, entry3.ts)}],
+      columns: ["البيان","المبلغ"],
+      rows: [[entry3.note||entry3.kind, fmt(Math.abs(entry3.amount))]],
+      totalLabel: "المبلغ", totalValue: fmt(Math.abs(entry3.amount)) + " جنيه"
+    };
+  }
+  if(kind === "customerPayment" || kind === "supplierPayment"){
+    var list4 = kind==="customerPayment" ? DATA.customers : DATA.suppliers;
+    var party4, entry4;
+    list4.some(function(p){ var l = (p.ledger||[]).find(function(x){ return x.id===id; }); if(l){ party4=p; entry4=l; return true; } return false; });
+    if(!entry4) return null;
+    return {
+      title: entry4.kind,
+      meta: [{label:"رقم العملية", value:entry4.txNo||"-"}, {label:(kind==="customerPayment"?"العميل":"المورد"), value:party4.name}, {label:"التاريخ", value:fmtDateTime(entry4.date, entry4.ts)}],
+      columns: ["البيان","المبلغ"],
+      rows: [[entry4.note||entry4.kind, fmt(Math.abs(entry4.amount))]],
+      totalLabel: "المبلغ", totalValue: fmt(Math.abs(entry4.amount)) + " جنيه"
+    };
+  }
+  if(kind === "shopExpense"){
+    var se = DATA.shopExpenses.find(function(x){ return x.id === id; });
+    if(!se) return null;
+    return {
+      title: "مصروف على الحلقة",
+      meta: [{label:"رقم العملية", value:se.txNo||"-"}, {label:"التاريخ", value:fmtDate(se.date)+" ("+fmtDay(se.date)+")"}],
+      columns: ["البيان","المبلغ"],
+      rows: [[se.desc, fmt(se.amount)]],
+      totalLabel: "المبلغ", totalValue: fmt(se.amount) + " جنيه"
+    };
+  }
+  return null;
+}
+function receiptBodyHTML(data){
+  var html = '<div class="panel-title">' + esc(data.title) + '</div>';
+  html += '<div class="chip-row" style="margin-bottom:10px">';
+  data.meta.forEach(function(m){ html += '<span class="chip">' + esc(m.label) + ': ' + esc(String(m.value)) + '</span>'; });
+  html += '</div>';
+  html += '<table class="table"><thead><tr>';
+  data.columns.forEach(function(c){ html += '<th>' + esc(c) + '</th>'; });
+  html += '</tr></thead><tbody>';
+  data.rows.forEach(function(r){
+    html += '<tr>';
+    r.forEach(function(cell){ html += '<td>' + esc(String(cell)) + '</td>'; });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  if(data.summaryLines){
+    data.summaryLines.forEach(function(sl){
+      html += '<div class="total-line" style="'+(sl.big?"font-size:17px;":"")+'">' + esc(sl.label) + ': ' + (sl.bold?'<b>'+sl.value+'</b>':sl.value) + '</div>';
+    });
+  } else {
+    html += '<div class="total-line">' + esc(data.totalLabel) + ': <b>' + data.totalValue + '</b></div>';
+  }
+  if(data.statusLine) html += '<div class="muted small" style="margin-top:6px">' + esc(data.statusLine) + '</div>';
+  return html;
+}
+function openReceipt(kind, id){
+  var data = buildReceiptData(kind, id);
+  if(!data) return;
+  CURRENT_RECEIPT = data;
+  var el = document.getElementById("receipt-modal-holder");
+  if(!el) return;
+  el.innerHTML = '<div class="modal-overlay" onclick="if(event.target===this) closeReceiptModal()">' +
+    '<div class="panel modal-card" onclick="event.stopPropagation()">' +
+      receiptBodyHTML(data) +
+      '<div class="btn-row" style="margin-top:12px"><button class="btn primary" onclick="printReceipt()">طباعة</button><button class="btn ghost" onclick="closeReceiptModal()">إغلاق</button></div>' +
+    '</div></div>';
+}
+function closeReceiptModal(){
+  var el = document.getElementById("receipt-modal-holder");
+  if(el) el.innerHTML = "";
+}
+function printReceipt(){
+  if(!CURRENT_RECEIPT) return;
+  var data = CURRENT_RECEIPT;
+  var rows = "";
+  data.rows.forEach(function(r){
+    rows += "<tr>";
+    r.forEach(function(cell){ rows += "<td>" + esc(String(cell)) + "</td>"; });
+    rows += "</tr>";
+  });
+  var cols = data.columns.map(function(c){ return "<th>"+esc(c)+"</th>"; }).join("");
+  var metaHtml = data.meta.map(function(m){ return "<div>"+esc(m.label)+": <b>"+esc(String(m.value))+"</b></div>"; }).join("");
+  var now = new Date();
+  var printedAt = now.toLocaleDateString("ar-EG",{day:"2-digit",month:"2-digit",year:"numeric"}) + " — " + now.toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+  var logo = DATA.shopInfo && DATA.shopInfo.logo;
+  var el = document.getElementById("invoice-print-holder");
+  var totalsHtml;
+  if(data.summaryLines){
+    totalsHtml = data.summaryLines.map(function(sl){
+      return '<div class="invoice-total" style="'+(sl.big?"font-size:24px;":"font-size:16px;")+(sl.bold?"font-weight:800;":"font-weight:600;")+'">'+esc(sl.label)+': '+sl.value+'</div>';
+    }).join("");
+  } else {
+    totalsHtml = '<div class="invoice-total">'+esc(data.totalLabel)+': '+data.totalValue+'</div>';
+  }
+  el.innerHTML = '<div class="invoice-print">' +
+    (logo ? '<img class="invoice-watermark" src="'+logo+'">' : '') +
+    '<div class="invoice-doc-title" style="margin-bottom:2px">'+esc(data.title)+'</div>' +
+    '<div class="invoice-timestamp">وقت الطباعة: '+printedAt+'</div>' +
+    '<div class="invoice-header"><div class="invoice-shop-block">' +
+      (logo ? '<img class="invoice-logo-img" src="'+logo+'">' : '<div class="invoice-logo">🐟</div>') +
+      '<div><div class="invoice-shop">'+esc((DATA.shopInfo&&DATA.shopInfo.name)||SHOP_NAME)+'</div>' +
+      '<div class="invoice-shop-contact" style="font-weight:600">'+esc((DATA.shopInfo&&DATA.shopInfo.subtitle)||"الحج السيد شميس")+'</div>' +
+      (DATA.shopInfo && (DATA.shopInfo.phone||DATA.shopInfo.address) ? '<div class="invoice-shop-contact">'+esc(DATA.shopInfo.phone||"")+(DATA.shopInfo.address?' · '+esc(DATA.shopInfo.address):'')+'</div>' : '') +
+      '</div>' +
+    '</div><div class="invoice-meta">'+metaHtml+'</div></div>' +
+    '<table class="invoice-table"><thead><tr>'+cols+'</tr></thead><tbody>'+rows+'</tbody></table>' +
+    totalsHtml +
+    (data.statusLine ? '<div class="invoice-status">'+esc(data.statusLine)+'</div>' : '') +
+  '</div>';
+  setTimeout(function(){ window.print(); }, 200);
+}
+
+/* ============================================================
+   TAB: Dashboard
+============================================================ */
+function renderDash(){
+  var today = todayISO();
+  var salesToday = DATA.sales.filter(function(s){ return s.date === today; });
+  var todayTotal = salesToday.reduce(function(a,s){ return a+s.total; }, 0);
+  var monthKey = today.slice(0,7);
+  var monthTotal = DATA.sales.filter(function(s){ return s.date.slice(0,7)===monthKey; }).reduce(function(a,s){ return a+s.total; }, 0);
+  var lowStock = DATA.inventory.filter(function(i){ return i.qty <= (i.low||0); });
+  var owedByCustomers = DATA.customers.reduce(function(a,c){ return a+Math.max(0,c.balance||0); }, 0);
+  var owedToSuppliers = DATA.suppliers.reduce(function(a,s){ return a+Math.max(0,s.balance||0); }, 0);
+  var openCycles = [];
+  DATA.farms.forEach(function(f){ f.cycles.filter(function(c){return c.status==="open";}).forEach(function(c){ openCycles.push(Object.assign({},c,{farmName:f.name})); }); });
+
+  var profitToday = DATA.profitLog.filter(function(p){ return p.date === today; }).reduce(function(a,p){ return a+p.amount; }, 0);
+  var farmExpensesToday = [];
+  DATA.farms.forEach(function(f){ f.expenses.filter(function(e){ return e.date===today; }).forEach(function(e){ farmExpensesToday.push(Object.assign({},e,{farmName:f.name})); }); });
+  var farmExpensesTotalToday = farmExpensesToday.reduce(function(a,e){ return a+e.amount; }, 0);
+
+  var html = '<div class="grid-dash">';
+  html += '<div class="stats-row">' +
+    statCard("مبيعات النهاردة", fmt(todayTotal)+" ج", "teal") +
+    statCard("أرباح النهاردة", fmt(profitToday)+" ج", "rust") +
+    statCard("مصروفات المزارع النهاردة", fmt(farmExpensesTotalToday)+" ج", "teal") +
+    statCard("مبيعات الشهر", fmt(monthTotal)+" ج", "rust") +
+  '</div>';
+  html += '<div class="stats-row">' +
+    statCard("مطلوب من العملاء", fmt(owedByCustomers)+" ج", "teal") +
+    statCard("مطلوب للموردين", fmt(owedToSuppliers)+" ج", "rust") +
+  '</div>';
+
+  if(farmExpensesToday.length){
+    html += '<div class="panel"><div class="panel-title-row"><div class="panel-title">مصروفات المزارع النهاردة</div><div class="strong">'+fmt(farmExpensesTotalToday)+' ج</div></div>';
+    html += '<div class="scroll-list">';
+    farmExpensesToday.forEach(function(e){
+      html += '<div class="sale-row" style="cursor:pointer" onclick="openReceipt(\'farmExpense\',\''+e.id+'\')"><div><div class="strong">'+esc(e.farmName)+' — '+esc(e.desc)+'</div><div class="muted small">'+esc(e.type)+'</div></div><div class="strong">'+fmt(e.amount)+' ج</div></div>';
+    });
+    html += '</div></div>';
+  }
+
+  if(openCycles.length){
+    html += '<div class="panel"><div class="panel-title">دورات حصاد مفتوحة</div><div class="chip-row">';
+    openCycles.forEach(function(c){
+      var kg = c.days.reduce(function(a,d){return a+d.kg;},0);
+      html += '<span class="chip">' + esc(c.farmName) + ': بدأت ' + fmtDate(c.startDate) + ' — ' + fmt(kg) + ' كيلو لحد دلوقتي</span>';
+    });
+    html += '</div></div>';
+  }
+
+  if(lowStock.length){
+    html += '<div class="panel warn-panel"><div class="panel-title">⚠ أصناف قربت تخلص</div><div class="chip-row">';
+    lowStock.forEach(function(i){ html += '<span class="chip warn">' + esc(i.name) + ': ' + fmt(i.qty) + ' ' + esc(i.unit) + '</span>'; });
+    html += '</div></div>';
+  }
+
+  html += '<div class="panel"><div class="panel-title">فواتير النهاردة</div>';
+  if(!salesToday.length) html += emptyMsg("لسه مفيش بيع النهاردة");
+  else {
+    html += '<table class="table"><thead><tr><th>فاتورة</th><th>الجهة</th><th>الإجمالي</th></tr></thead><tbody>';
+    salesToday.forEach(function(s){ html += '<tr><td>#' + s.invoiceNo + '</td><td>' + esc(s.customerName) + '</td><td class="strong">' + fmt(s.total) + ' ج</td></tr>'; });
+    html += '</tbody></table>';
+  }
+  html += '</div></div>';
+  return html;
+}
+
+/* ============================================================
+   TAB: Goods (البضاعة)
+============================================================ */
+function renderGoods(){
+  var html = '<div class="two-col">';
+  html += '<form class="panel form-panel" onsubmit="return submitGoods(event)">';
+  html += '<div class="panel-title">استلام بضاعة (علف / زريعة / أي صنف — السمك بييجي من المزارع مباشرة)</div>';
+  html += '<div class="seg">' +
+      '<button type="button" class="seg-btn ' + (UI.goodsMode==="existing"?"active":"") + '" onclick="setGoodsMode(\'existing\')">صنف موجود</button>' +
+      '<button type="button" class="seg-btn ' + (UI.goodsMode==="new"?"active":"") + '" onclick="setGoodsMode(\'new\')">صنف جديد</button>' +
+    '</div>';
+
+  if(UI.goodsMode === "existing"){
+    html += '<label class="field"><span>الصنف</span><select name="itemId">';
+    DATA.inventory.forEach(function(i){ html += '<option value="'+i.id+'">'+esc(i.name)+' ('+esc(i.type)+') — متاح '+fmt(i.qty)+' '+esc(i.unit)+'</option>'; });
+    html += '</select></label>';
+  } else {
+    html += '<label class="field"><span>اسم الصنف</span><input type="text" name="newName" placeholder="مثلاً بلطي، علف نمو"></label>';
+    html += '<div class="field-row">' +
+      '<label class="field"><span>النوع</span><select name="newType"><option value="علف">علف</option><option value="زريعة">زريعة</option><option value="أخرى">أخرى</option></select></label>' +
+      '<label class="field"><span>الوحدة</span><input type="text" name="newUnit" value="كيلو"></label>' +
+    '</div>';
+  }
+
+  html += '<div class="field-row">' +
+    '<label class="field"><span>الكمية</span><input type="number" step="0.1" name="qty" required></label>' +
+    '<label class="field"><span>تاريخ الاستلام</span><input type="date" name="date" value="'+todayISO()+'" max="'+todayISO()+'"></label>' +
+  '</div>';
+  html += '<div class="field-row">' +
+    '<label class="field"><span>سعر التكلفة (شراء)</span><input type="number" step="0.5" name="costPrice" required></label>' +
+    '<label class="field"><span>سعر البيع</span><input type="number" step="0.5" name="sellPrice"></label>' +
+  '</div>';
+  html += '<label class="field"><span>المورد (إجباري)</span><div class="picker">' + supplierPickerHTML("goodsSupplier", "", false) + '</div></label>';
+  if(UI.goodsMode === "new"){
+    html += '<label class="field"><span>تنبيه لو الكمية أقل من</span><input type="number" name="newLow" value="0"></label>';
+  }
+  html += '<button class="btn primary" type="submit">تسجيل الاستلام</button>';
+  html += '</form>';
+
+  html += '<div class="panel"><div class="panel-title">المخزون الحالي</div>';
+  html += searchBarHTML("goods", "دور بالاسم أو النوع…");
+  var goodsQuery = UI.search.goods || "";
+  var filteredInventory = DATA.inventory.filter(function(i){ return matchesSearch(i.name, goodsQuery) || matchesSearch(i.type, goodsQuery); });
+  if(!DATA.inventory.length) html += emptyMsg("لسه مفيش أصناف");
+  else if(!filteredInventory.length) html += emptyMsg("مفيش نتايج تطابق البحث");
+  else {
+    html += '<div class="scroll-list"><table class="table"><thead><tr><th>الصنف</th><th>النوع</th><th>الكمية</th><th>التكلفة</th><th>البيع</th><th></th></tr></thead><tbody>';
+    filteredInventory.forEach(function(i){
+      html += '<tr class="'+(i.qty<=(i.low||0)?"low-row":"")+'" style="cursor:pointer" onclick="openItemHistory(\''+i.id+'\')"><td>'+esc(i.name)+'</td><td>'+esc(i.type)+'</td><td>'+fmt(i.qty)+' '+esc(i.unit)+'</td><td>'+fmt(i.costPrice)+'</td><td>'+fmt(i.sellPrice)+'</td>' +
+        '<td class="row-actions"><button class="btn ghost small" onclick="event.stopPropagation();openEditItem(\''+i.id+'\')">تعديل</button><button class="btn ghost small danger" onclick="event.stopPropagation();confirmDeleteItem(\''+i.id+'\')">حذف</button></td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+
+  html += '<div class="panel"><div class="panel-title">رصيد سمك المزارع (للبيع من صفحة كل مزرعة)</div>';
+  var anyFishStock = false;
+  DATA.farms.forEach(function(f){ if((f.fishStock||[]).some(function(s){ return s.qty>0.0001; })) anyFishStock = true; });
+  if(!anyFishStock) html += emptyMsg("لسه مفيش رصيد سمك من أي مزرعة");
+  else {
+    html += '<div class="chip-row">';
+    DATA.farms.forEach(function(f){
+      (f.fishStock||[]).filter(function(s){ return s.qty>0.0001; }).forEach(function(s){
+        html += '<span class="chip">'+esc(f.name)+' — '+esc(s.itemName)+': '+fmt(s.qty)+' كيلو</span>';
+      });
+    });
+    html += '</div>';
+  }
+  html += '</div>';
+
+  html += '<div class="panel"><div class="panel-title">سجل الاستلام</div>';
+  if(!DATA.purchases.length) html += emptyMsg("لسه مفيش عمليات استلام");
+  else {
+    html += '<div class="scroll-list">';
+    DATA.purchases.slice(0,50).forEach(function(p){
+      html += '<div class="sale-row" style="cursor:pointer" onclick="openReceipt(\'purchase\',\''+p.id+'\')"><div><div class="strong">'+esc(p.itemName)+' <span class="muted">× '+fmt(p.qty)+'</span></div>' +
+        '<div class="muted small">#'+(p.txNo||"-")+' · '+fmtDateTime(p.date,p.ts)+' · '+esc(p.supplierName)+'</div></div>' +
+        '<div class="strong">'+fmt(p.qty*p.costPrice)+' ج</div></div>';
+    });
+    html += '</div>';
+  }
+  html += '</div></div>';
+
+  if(UI.editingItem) html += renderEditItemModal();
+  return html;
+}
+function setGoodsMode(mode){ UI.goodsMode = mode; renderTabContent(); }
+function openItemHistory(id){ UI.reportsItemId = id; UI.tab = "itemCard"; render(); }
+function submitGoods(e){
+  e.preventDefault();
+  var f = e.target;
+  var qty = f.qty.value, costPrice = f.costPrice.value, sellPrice = f.sellPrice.value;
+  if(!qty || !costPrice) return false;
+  var supplierId = f.goodsSupplier.value;
+  if(!supplierId || supplierId === "__new__"){
+    showToast("لازم تختار أو تضيف مورد الأول");
+    return false;
+  }
+  if(UI.goodsMode === "existing"){
+    var itemId = f.itemId.value;
+    if(!itemId) return false;
+    receiveGoods({itemId:itemId, qty:qty, costPrice:costPrice, sellPrice:sellPrice, supplierId:supplierId, date:f.date.value});
+  } else {
+    var name = f.newName.value.trim();
+    if(!name) return false;
+    receiveGoods({newItem:{name:name, type:f.newType.value, unit:f.newUnit.value||"كيلو", low:f.newLow?f.newLow.value:0}, qty:qty, costPrice:costPrice, sellPrice:sellPrice, supplierId:supplierId, date:f.date.value});
+  }
+  renderTabContent();
+  return false;
+}
+function openEditItem(id){ UI.editingItem = Object.assign({}, DATA.inventory.find(function(i){return i.id===id;})); renderTabContent(); }
+function closeEditItem(){ UI.editingItem = null; renderTabContent(); }
+function confirmDeleteItem(id){ if(!requireAdmin()) return; deleteInventoryItem(id); renderTabContent(); }
+function renderEditItemModal(){
+  var it = UI.editingItem;
+  return '<div class="modal-overlay" onclick="if(event.target===this) closeEditItem()">' +
+    '<form class="panel modal-card" onclick="event.stopPropagation()" onsubmit="return submitEditItem(event)">' +
+    '<div class="panel-title">تعديل ' + esc(it.name) + '</div>' +
+    '<div class="field-row">' +
+      '<label class="field"><span>الكمية</span><input type="number" name="qty" value="'+it.qty+'"></label>' +
+      '<label class="field"><span>الوحدة</span><input type="text" name="unit" value="'+esc(it.unit)+'"></label>' +
+    '</div>' +
+    '<div class="field-row">' +
+      '<label class="field"><span>سعر التكلفة</span><input type="number" name="costPrice" value="'+it.costPrice+'"></label>' +
+      '<label class="field"><span>سعر البيع</span><input type="number" name="sellPrice" value="'+it.sellPrice+'"></label>' +
+    '</div>' +
+    '<label class="field"><span>تنبيه لو الكمية أقل من</span><input type="number" name="low" value="'+(it.low||0)+'"></label>' +
+    '<div class="btn-row"><button class="btn primary" type="submit">حفظ</button><button class="btn ghost" type="button" onclick="closeEditItem()">إلغاء</button></div>' +
+    '</form></div>';
+}
+function submitEditItem(e){
+  e.preventDefault();
+  var f = e.target;
+  var updated = Object.assign({}, UI.editingItem, {qty:Number(f.qty.value), unit:f.unit.value, costPrice:Number(f.costPrice.value), sellPrice:Number(f.sellPrice.value), low:Number(f.low.value)||0});
+  updateInventoryItem(updated);
+  UI.editingItem = null;
+  renderTabContent();
+  return false;
+}
+
+/* ============================================================
+   TAB: Farms
+============================================================ */
+function renderFarms(){
+  if(!UI.farmsSelectedId && DATA.farms.length) UI.farmsSelectedId = DATA.farms[0].id;
+  var selected = DATA.farms.find(function(f){ return f.id === UI.farmsSelectedId; });
+
+  var html = '<div class="two-col">';
+  html += '<div class="panel"><div class="panel-title-row"><div class="panel-title">المزارع</div>' +
+    '<button class="btn ghost small" onclick="toggleAddFarm()">' + (UI.addingFarm?"إلغاء":"+ مزرعة جديدة") + '</button></div>';
+
+  if(UI.addingFarm){
+    html += '<form class="form-panel" onsubmit="return submitFarm(event)" style="margin-bottom:12px">' +
+      '<label class="field"><span>اسم المزرعة</span><input type="text" name="name" required></label>' +
+      '<label class="field"><span>اسم صاحب المزرعة</span><input type="text" name="ownerName"></label>' +
+      '<div class="field-row">' +
+        '<label class="field"><span>التليفون</span><input type="text" name="phone"></label>' +
+        '<label class="field"><span>العنوان</span><input type="text" name="address"></label>' +
+      '</div>' +
+      '<button class="btn primary" type="submit">حفظ المزرعة</button>' +
+    '</form>';
+  }
+
+  if(!DATA.farms.length) html += emptyMsg("لسه مفيش مزارع مضافة");
+  else {
+    html += searchBarHTML("farms", "دور باسم المزرعة أو صاحبها…");
+    var farmsQuery = UI.search.farms || "";
+    var filteredFarms = DATA.farms.filter(function(f){ return matchesSearch(f.name, farmsQuery) || matchesSearch(f.ownerName, farmsQuery); });
+    if(!filteredFarms.length) html += emptyMsg("مفيش نتايج تطابق البحث");
+    else {
+      html += '<div class="scroll-list">';
+      filteredFarms.forEach(function(f){
+        var due = (f.ledger||[]).reduce(function(a,l){ return a+l.amount; }, 0);
+        html += '<div class="farm-pick ' + (f.id===UI.farmsSelectedId?"active":"") + '" onclick="selectFarm(\''+f.id+'\')">' +
+          '<div><div class="strong">' + esc(f.name) + '</div><div class="muted small">' + esc(f.ownerName||"") + '</div></div>' +
+          '<div class="balance ' + (due>0?"owe":due<0?"credit":"") + '">' + (due!==0 ? ((due>0?"مستحق له ":"مدفوع زيادة ") + fmt(Math.abs(due)) + " ج") : "صافي") + '</div>' +
+        '</div>';
+      });
+      html += '</div>';
+    }
+  }
+  html += '</div>';
+
+  html += selected ? renderFarmDetail(selected) : '<div class="panel">' + emptyMsg("اختار مزرعة من القائمة أو ضيف مزرعة جديدة") + '</div>';
+  html += '</div>';
+  return html;
+}
+function toggleAddFarm(){ UI.addingFarm = !UI.addingFarm; renderTabContent(); }
+function selectFarm(id){ UI.farmsSelectedId = id; UI.farmSection = "expenses"; renderTabContent(); }
+function submitFarm(e){
+  e.preventDefault();
+  var f = e.target;
+  if(!f.name.value.trim()) return false;
+  saveFarm({name:f.name.value.trim(), ownerName:f.ownerName.value.trim(), phone:f.phone.value.trim(), address:f.address.value.trim()});
+  UI.addingFarm = false;
+  renderTabContent();
+  return false;
+}
+function setFarmSection(sec){ UI.farmSection = sec; renderTabContent(); }
+function confirmDeleteFarm(id){ if(!requireAdmin()) return; deleteFarm(id); renderTabContent(); }
+
+function renderFarmDetail(farm){
+  var openC = farm.cycles.find(function(c){ return c.status==="open"; });
+  var kgSoFar = openC ? openC.days.reduce(function(a,d){ return a+d.kg; }, 0) : 0;
+  var valSoFar = openC ? openC.days.reduce(function(a,d){ return a+d.kg*d.price; }, 0) : 0;
+  var unsettled = farm.expenses.filter(function(e){ return !e.settled; }).reduce(function(a,e){ return a+e.amount; }, 0);
+  var liveNet = valSoFar - unsettled;
+  var fishProfit = DATA.profitLog.filter(function(p){ return p.farmId === farm.id && p.kind === "عمولة سمك"; }).reduce(function(a,p){ return a+p.amount; }, 0);
+  var feedProfit = DATA.profitLog.filter(function(p){ return p.farmId === farm.id && p.kind === "علف وزريعة"; }).reduce(function(a,p){ return a+p.amount; }, 0);
+
+  var html = '<div class="panel">';
+  html += '<div class="panel-title-row"><div><div class="panel-title" style="margin-bottom:2px">' + esc(farm.name) + '</div>' +
+    '<div class="muted small">' + esc(farm.ownerName||"") + (farm.phone?" · "+esc(farm.phone):"") + '</div></div>' +
+    '<button class="btn ghost small danger" onclick="confirmDeleteFarm(\''+farm.id+'\')">حذف المزرعة</button></div>';
+
+  html += '<div class="stats-row" style="margin:10px 0 4px">' +
+    statCard("كيلو الحصاد الحالي", fmt(kgSoFar), "teal") +
+    statCard("قيمته", fmt(valSoFar)+" ج", "rust") +
+    statCard("مصروفات غير مُصفّاة", fmt(unsettled)+" ج", "teal") +
+    statCard("الحساب أول بأول", fmt(liveNet)+" ج", "rust") +
+  '</div>';
+  html += '<div class="stats-row" style="margin:4px 0 4px">' +
+    statCard("عمولتك من بيع سمك المزرعة دي", fmt(fishProfit)+" ج", "teal") +
+    statCard("ربحك من علف وزريعة المزرعة دي", fmt(feedProfit)+" ج", "rust") +
+  '</div>';
+
+  html += '<div class="seg" style="margin-top:10px">' +
+    '<button class="seg-btn '+(UI.farmSection==="expenses"?"active":"")+'" onclick="setFarmSection(\'expenses\')">المصروفات</button>' +
+    '<button class="seg-btn '+(UI.farmSection==="cycles"?"active":"")+'" onclick="setFarmSection(\'cycles\')">دورات الحصاد</button>' +
+    '<button class="seg-btn '+(UI.farmSection==="sales"?"active":"")+'" onclick="setFarmSection(\'sales\')">البيع</button>' +
+    '<button class="seg-btn '+(UI.farmSection==="ledger"?"active":"")+'" onclick="setFarmSection(\'ledger\')">الحساب</button>' +
+  '</div>';
+
+  if(UI.farmSection === "expenses") html += renderFarmExpenses(farm);
+  else if(UI.farmSection === "cycles") html += renderFarmCycles(farm);
+  else if(UI.farmSection === "sales") html += renderFarmSales(farm);
+  else html += renderFarmLedger(farm);
+
+  html += '</div>';
+  return html;
+}
+
+function renderFarmExpenses(farm){
+  var unsettled = farm.expenses.filter(function(e){ return !e.settled; }).reduce(function(a,e){ return a+e.amount; }, 0);
+  var html = '<div style="margin-top:12px">';
+  html += '<div class="mini-stat">مصروفات غير مُصفّاة لسه: <b>' + fmt(unsettled) + ' ج</b></div>';
+
+  html += '<form class="form-panel" onsubmit="return submitFarmExpense(event,\''+farm.id+'\')" style="margin-top:10px">';
+  html += '<div class="seg">' +
+    '<button type="button" class="seg-btn '+(UI.farmExpType==="بضاعة"?"active":"")+'" onclick="setFarmExpType(\'بضاعة\')">بضاعة من رصيدي</button>' +
+    '<button type="button" class="seg-btn '+(UI.farmExpType==="نقدي"?"active":"")+'" onclick="setFarmExpType(\'نقدي\')">مصروف نقدي</button>' +
+  '</div>';
+  html += '<label class="field"><span>التاريخ</span><input type="date" name="expDate" value="'+todayISO()+'" max="'+todayISO()+'"></label>';
+
+  if(UI.farmExpType === "بضاعة"){
+    html += '<label class="field"><span>الصنف (من المخزون عندك)</span><div class="picker">' + itemPickerHTML("expItem", "", ["علف","زريعة","أخرى"]) + '</div></label>';
+    html += '<div id="expItemStock" class="muted small" style="margin-top:-6px"></div>';
+    html += '<div class="field-row">' +
+      '<label class="field"><span>الكمية</span><input type="number" name="expQty"></label>' +
+      '<label class="field"><span>سعر البيع للمزرعة</span><input type="number" name="expSell"></label>' +
+    '</div>';
+  } else {
+    html += '<label class="field"><span>المبلغ</span><input type="number" name="cashAmount" placeholder="مثلاً 10000"></label>';
+    html += '<label class="field"><span>بيان</span><input type="text" name="cashNote" placeholder="مثلاً: صاحب المزرعة أخد سلفة"></label>';
+  }
+  html += '<button class="btn primary" type="submit">تسجيل المصروف</button>';
+  html += '</form>';
+
+  html += '<div class="panel-title" style="margin-top:16px">سجل المصروفات</div>';
+  if(!farm.expenses.length) html += emptyMsg("لسه مفيش مصروفات");
+  else {
+    html += '<div class="scroll-list">';
+    farm.expenses.forEach(function(e){
+      var priceInfo = "";
+      if(e.type === "بضاعة"){ priceInfo = " · شراء " + fmt(e.costPrice) + " / بيع " + fmt(e.sellPrice) + " للـ" + esc(e.unit||""); }
+      html += '<div class="sale-row" style="cursor:pointer" onclick="openReceipt(\'farmExpense\',\''+e.id+'\')"><div><div class="strong">' + esc(e.desc) + (e.qty?' <span class="muted">× '+fmt(e.qty)+'</span>':'') + '</div>' +
+        '<div class="muted small">#'+(e.txNo||"-")+' · ' + fmtDateTime(e.date,e.ts) + ' · ' + esc(e.type) + priceInfo + (e.supplierName?' · '+esc(e.supplierName):'') + (e.settled?' · اتصفت':'') + '</div></div>' +
+        '<div class="strong">' + fmt(e.amount) + ' ج</div></div>';
+    });
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+function setFarmExpType(t){ UI.farmExpType = t; renderTabContent(); }
+function submitFarmExpense(e, farmId){
+  e.preventDefault();
+  var f = e.target;
+  if(UI.farmExpType === "بضاعة"){
+    var itemSel = f.expItem;
+    var itemId = itemSel ? itemSel.value : "";
+    if(!itemId || itemId === "__new__") return false;
+    var item = DATA.inventory.find(function(i){ return i.id === itemId; });
+    if(!item) return false;
+    var qty = Number(f.expQty.value), sell = f.expSell.value;
+    if(!qty || !sell) return false;
+    if(qty > item.qty){
+      showToast("مفيش كفاية " + item.name + " في المخزون (متاح " + fmt(item.qty) + " بس)");
+      return false;
+    }
+    addFarmGoodsExpense(farmId, {date:f.expDate.value, itemId:itemId, qty:qty, sellPrice:sell});
+  } else {
+    if(!f.cashAmount.value) return false;
+    addFarmCashExpense(farmId, {date:f.expDate.value, amount:f.cashAmount.value, note:f.cashNote.value});
+  }
+  renderTabContent();
+  return false;
+}
+
+function renderFarmCycles(farm){
+  var openC = farm.cycles.find(function(c){ return c.status==="open"; });
+  var closedC = farm.cycles.filter(function(c){ return c.status==="closed"; });
+  var unsettled = farm.expenses.filter(function(e){ return !e.settled; }).reduce(function(a,e){ return a+e.amount; }, 0);
+
+  var html = '<div style="margin-top:12px">';
+  if(!openC){
+    html += '<div class="btn-row" style="margin-bottom:12px">' +
+      '<input type="date" id="newCycleDate" value="'+todayISO()+'" max="'+todayISO()+'">' +
+      '<button class="btn primary" onclick="doOpenCycle(\''+farm.id+'\')">فتح دورة حصاد جديدة</button>' +
+    '</div>';
+  }
+
+  if(openC){
+    var kgSoFar = openC.days.reduce(function(a,d){ return a+d.kg; }, 0);
+    var valSoFar = openC.days.reduce(function(a,d){ return a+d.kg*d.price; }, 0);
+    html += '<div class="cycle-card open">';
+    html += '<div class="panel-title-row"><div class="panel-title">دورة مفتوحة — بدأت ' + fmtDate(openC.startDate) + '</div><span class="tag warn">جارية</span></div>';
+    html += '<div class="muted small" style="margin-bottom:8px">كل يوم بتضيفه هنا بيتحط في رصيد سمك المزرعة على طول، وتقدر تبيعه من تبويب "البيع" جوه المزرعة.</div>';
+
+    html += '<label class="field"><span>نوع السمك</span><div class="picker">' + fishTypePickerHTML("dayFishType_"+openC.id) + '</div></label>';
+    html += '<div class="tx-row" style="grid-template-columns:repeat(2,1fr)">' +
+      '<input type="date" id="day_date_'+openC.id+'" value="'+todayISO()+'" max="'+todayISO()+'">' +
+      '<input type="number" id="day_boxes_'+openC.id+'" placeholder="عدد البوكسات">' +
+    '</div>';
+    html += '<div class="tx-row" style="grid-template-columns:repeat(3,1fr);margin-top:0">' +
+      '<input type="number" id="day_boxWeight_'+openC.id+'" placeholder="وزن البوكس (كيلو)">' +
+      '<input type="number" id="day_price_'+openC.id+'" placeholder="سعر البيع للكيلو">' +
+      '<input type="number" id="day_commission_'+openC.id+'" placeholder="نسبة عمولتنا %">' +
+    '</div>';
+    html += '<button class="btn ghost small" style="margin-top:8px" onclick="doAddDay(\''+farm.id+'\',\''+openC.id+'\')">+ إضافة يوم استلام</button>';
+
+    if(openC.days.length){
+      html += '<table class="table" style="margin-top:12px"><thead><tr><th>#</th><th>التاريخ</th><th>الصنف</th><th>بوكسات</th><th>وزن البوكس</th><th>كيلو</th><th>سعر البيع</th><th>عمولة%</th><th>الإجمالي</th><th></th></tr></thead><tbody>';
+      openC.days.forEach(function(d){
+        html += '<tr style="cursor:pointer" onclick="openReceipt(\'harvestDay\',\''+d.id+'\')"><td>'+(d.txNo||"-")+'</td><td>'+fmtDateTime(d.date,d.ts)+'</td><td>'+esc(d.itemName||"")+'</td><td>'+d.boxes+'</td><td>'+d.boxWeight+'</td><td>'+fmt(d.kg)+'</td><td>'+fmt(d.price)+'</td><td>'+fmt(d.commissionPercent||0)+'%</td><td class="strong">'+fmt(d.kg*d.price)+'</td>' +
+          '<td><button class="btn ghost small danger" onclick="event.stopPropagation();doDeleteDay(\''+farm.id+'\',\''+openC.id+'\',\''+d.id+'\')">حذف</button></td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '<div class="total-line" style="margin-top:10px">إجمالي حتى الآن: <b>'+fmt(kgSoFar)+' كيلو</b> بقيمة <b>'+fmt(valSoFar)+' ج</b></div>';
+    html += '<div class="total-line">الحساب أول بأول: <b>'+fmt(valSoFar-unsettled)+' ج</b> (بعد خصم '+fmt(unsettled)+' ج مصروفات لسه متصفّاش)</div>';
+    html += '<button class="btn primary" style="margin-top:10px" onclick="doCloseCycle(\''+farm.id+'\',\''+openC.id+'\')">تصفية الدورة وإقفالها</button>';
+    html += '</div>';
+  }
+
+  html += '<div class="panel-title" style="margin-top:16px">دورات مقفولة سابقًا</div>';
+  if(!closedC.length) html += emptyMsg("لسه مفيش دورات مقفولة");
+  else {
+    html += '<div class="scroll-list">';
+    closedC.forEach(function(c){
+      html += '<div class="cycle-card" style="cursor:pointer" onclick="openCycleDetail(\''+farm.id+'\',\''+c.id+'\')"><div class="panel-title-row"><span class="strong">'+fmtDate(c.startDate)+' → '+fmtDate(c.closeDate)+'</span><span class="tag ok">مقفولة</span></div>' +
+        '<div class="muted small">'+fmt(c.totalKg)+' كيلو · قيمة '+fmt(c.totalValue)+' ج · مصروفات '+fmt(c.totalExpenses)+' ج</div>' +
+        '<div class="total-line">الصافي المستحق: <b>'+fmt(c.net)+' ج</b></div></div>';
+    });
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+function openCycleDetail(farmId, cycleId){
+  var farm = DATA.farms.find(function(f){ return f.id === farmId; });
+  var cycle = farm.cycles.find(function(c){ return c.id === cycleId; });
+  var linkedExpenses = farm.expenses.filter(function(e){ return e.cycleId === cycleId; });
+  var html = '<div class="panel-title">دورة حصاد '+esc(farm.name)+' — '+fmtDate(cycle.startDate)+' → '+fmtDate(cycle.closeDate)+'</div>';
+  html += '<div class="stats-row">' +
+    statCard("إجمالي الكيلو", fmt(cycle.totalKg), "teal") +
+    statCard("قيمة الحصاد", fmt(cycle.totalValue)+" ج", "rust") +
+    statCard("المصروفات المخصومة", fmt(cycle.totalExpenses)+" ج", "teal") +
+    statCard("الصافي المستحق للمزرعة", fmt(cycle.net)+" ج", "rust") +
+  '</div>';
+
+  html += '<div class="panel-title" style="margin-top:14px">أيام الاستلام</div>';
+  if(!cycle.days.length) html += emptyMsg("لا أيام مسجلة");
+  else {
+    html += '<div class="scroll-list">';
+    cycle.days.forEach(function(d){
+      html += '<div class="sale-row" style="cursor:pointer" onclick="openReceipt(\'harvestDay\',\''+d.id+'\')"><div><div class="strong">'+esc(d.itemName||"")+' — '+d.boxes+' بوكس × '+fmt(d.boxWeight)+' كيلو</div>' +
+        '<div class="muted small">'+fmtDateTime(d.date,d.ts)+'</div></div><div class="strong">'+fmt(d.kg*d.price)+' ج</div></div>';
+    });
+    html += '</div>';
+  }
+
+  html += '<div class="panel-title" style="margin-top:14px">المصروفات اللي اتخصمت في التصفية دي</div>';
+  if(!linkedExpenses.length) html += emptyMsg("لا مصروفات مرتبطة");
+  else {
+    html += '<div class="scroll-list">';
+    linkedExpenses.forEach(function(e){
+      html += '<div class="sale-row" style="cursor:pointer" onclick="openReceipt(\'farmExpense\',\''+e.id+'\')"><div><div class="strong">'+esc(e.desc)+'</div>' +
+        '<div class="muted small">'+fmtDateTime(e.date,e.ts)+' · '+esc(e.type)+'</div></div><div class="strong">'+fmt(e.amount)+' ج</div></div>';
+    });
+    html += '</div>';
+  }
+
+  var el = document.getElementById("receipt-modal-holder");
+  el.innerHTML = '<div class="modal-overlay" onclick="if(event.target===this) closeReceiptModal()">' +
+    '<div class="panel modal-card" style="max-width:560px" onclick="event.stopPropagation()">' + html +
+    '<div class="btn-row" style="margin-top:12px"><button class="btn primary" onclick="printCycleFull(\''+farmId+'\',\''+cycleId+'\')">طباعة كل الشغل</button><button class="btn ghost" onclick="closeReceiptModal()">إغلاق</button></div></div></div>';
+}
+function printCycleFull(farmId, cycleId){
+  var farm = DATA.farms.find(function(f){ return f.id === farmId; });
+  var cycle = farm.cycles.find(function(c){ return c.id === cycleId; });
+  var linkedExpenses = farm.expenses.filter(function(e){ return e.cycleId === cycleId; });
+  var rows = [];
+  cycle.days.forEach(function(d){ rows.push(["حصاد", esc0(d.itemName), fmt(d.boxes)+" بوكس × "+fmt(d.boxWeight)+" كيلو = "+fmt(d.kg)+" كيلو", fmt(d.price), fmt(d.kg*d.price)]); });
+  linkedExpenses.forEach(function(e){ rows.push(["مصروف ("+e.type+")", e.desc, e.qty?fmt(e.qty)+" "+(e.unit||""):"-", e.sellPrice?fmt(e.sellPrice):"-", "-"+fmt(e.amount)]); });
+  var data = {
+    title: "تقرير كامل — تصفية دورة حصاد " + farm.name,
+    meta: [{label:"من", value:fmtDate(cycle.startDate)}, {label:"إلى", value:fmtDate(cycle.closeDate)}, {label:"إجمالي الكيلو", value:fmt(cycle.totalKg)}],
+    columns: ["النوع","البيان","التفاصيل","السعر","القيمة"],
+    rows: rows,
+    totalLabel: "الصافي المستحق للمزرعة", totalValue: fmt(cycle.net) + " جنيه",
+    statusLine: "قيمة الحصاد: " + fmt(cycle.totalValue) + " ج — مصروفات مخصومة: " + fmt(cycle.totalExpenses) + " ج"
+  };
+  CURRENT_RECEIPT = data;
+  printReceipt();
+}
+function esc0(s){ return s || ""; }
+function doOpenCycle(farmId){ openCycle(farmId, document.getElementById("newCycleDate").value); renderTabContent(); }
+function doAddDay(farmId, cycleId){
+  var sel = document.querySelector('select[name="dayFishType_'+cycleId+'"]');
+  var fishType = sel ? sel.value : "";
+  if(fishType === "__new__") fishType = "";
+  var boxes = document.getElementById("day_boxes_"+cycleId).value;
+  var boxWeight = document.getElementById("day_boxWeight_"+cycleId).value;
+  var price = document.getElementById("day_price_"+cycleId).value;
+  var commissionPercent = document.getElementById("day_commission_"+cycleId).value;
+  var date = document.getElementById("day_date_"+cycleId).value;
+  if(!fishType || !boxes || !boxWeight || !price) return;
+  var dateError = validateNotFutureDate(date);
+  if(dateError){ showToast(dateError); return; }
+  addHarvestDay(farmId, cycleId, {date:date, boxes:boxes, boxWeight:boxWeight, price:price, commissionPercent:commissionPercent, fishType:fishType});
+  renderTabContent();
+}
+function doDeleteDay(farmId, cycleId, dayId){ if(!requireAdmin()) return; deleteHarvestDay(farmId, cycleId, dayId); renderTabContent(); }
+function doCloseCycle(farmId, cycleId){
+  closeCycle(farmId, cycleId);
+  renderTabContent();
+}
+
+/* ============================================================
+   Farm's own "Sales" tab — sell the farm's fish stock directly
+   to customers. Our profit here is a commission %, not a markup.
+============================================================ */
+function renderFarmSales(farm){
+  var stock = (farm.fishStock||[]).filter(function(s){ return s.qty > 0.0001; });
+  var html = '<div style="margin-top:12px">';
+
+  html += '<div class="panel-title">رصيد السمك المتاح للبيع</div>';
+  if(!stock.length) html += emptyMsg("مفيش رصيد سمك متاح — احصد الأول من تبويب دورات الحصاد");
+  else {
+    html += '<div class="chip-row" style="margin-bottom:12px">';
+    stock.forEach(function(s){ html += '<span class="chip">'+esc(s.itemName)+': '+fmt(s.qty)+' كيلو (بيع '+fmt(s.sellPrice)+' — عمولة '+fmt(s.commissionPercent)+'%)</span>'; });
+    html += '</div>';
+  }
+
+  if(stock.length){
+    html += '<form class="form-panel" onsubmit="return submitFarmFishSale(event,\''+farm.id+'\')">';
+    html += '<label class="field"><span>التاريخ</span><input type="date" name="date" value="'+todayISO()+'" max="'+todayISO()+'"></label>';
+    html += '<label class="field"><span>العميل</span><div class="picker">' + customerPickerHTML("farmSaleCustomer_"+farm.id, "", true) + '</div></label>';
+    html += '<div id="farmSalePaidToggle_'+farm.id+'">' +
+      '<div class="seg" style="margin-top:6px">' +
+        '<button type="button" class="seg-btn active" id="farmPaidBtnCash_'+farm.id+'" onclick="setFarmSalePaidMode(\''+farm.id+'\',true)">كاش</button>' +
+        '<button type="button" class="seg-btn" id="farmPaidBtnCredit_'+farm.id+'" onclick="setFarmSalePaidMode(\''+farm.id+'\',false)">آجل</button>' +
+      '</div>' +
+      '<input type="hidden" id="farmSalePaidValue_'+farm.id+'" value="1">' +
+    '</div>';
+    html += '<label class="field"><span>نوع السمك</span><select name="fishType" onchange="onFarmFishTypeChange(this,\''+farm.id+'\')">';
+    stock.forEach(function(s){ html += '<option value="'+esc(s.itemName)+'" data-price="'+s.sellPrice+'" data-commission="'+s.commissionPercent+'" data-max="'+s.qty+'">'+esc(s.itemName)+' — متاح '+fmt(s.qty)+' كيلو</option>'; });
+    html += '</select></label>';
+    html += '<div class="field-row">' +
+      '<label class="field"><span>الكمية (كيلو)</span><input type="number" name="qty" id="farmSaleQty_'+farm.id+'"></label>' +
+      '<label class="field"><span>سعر الكيلو</span><input type="number" name="price" id="farmSalePrice_'+farm.id+'" value="'+(stock[0]?stock[0].sellPrice:"")+'"></label>' +
+    '</div>';
+    html += '<label class="field"><span>نسبة العمولة %</span><input type="number" name="commissionPercent" id="farmSaleCommission_'+farm.id+'" value="'+(stock[0]?stock[0].commissionPercent:"")+'"></label>';
+    html += '<button class="btn primary" type="submit">إصدار فاتورة بيع</button>';
+    html += '</form>';
+  }
+
+  var fishSales = DATA.sales.filter(function(s){ return s.farmFishSale && s.farmId===farm.id; });
+  html += '<div class="panel-title" style="margin-top:16px">آخر فواتير بيع سمك المزرعة دي</div>';
+  if(!fishSales.length) html += emptyMsg("لسه مفيش مبيعات");
+  else {
+    html += '<div class="scroll-list">';
+    fishSales.slice(0,50).forEach(function(s){
+      var line = s.lines[0];
+      html += '<div class="sale-row" style="cursor:pointer" onclick="openReceipt(\'sale\',\''+s.id+'\')"><div><div class="strong">فاتورة #'+s.invoiceNo+' — '+esc(s.customerName)+'</div>' +
+        '<div class="muted small">'+fmtDateTime(s.date,s.ts)+' · '+esc(line.itemName)+' × '+fmt(line.qty)+' · عمولة '+fmt(line.commissionAmount)+' ج'+(s.paid?' · كاش':' · دين')+'</div></div>' +
+        '<div class="strong">'+fmt(s.total)+' ج</div></div>';
+    });
+    html += '</div>';
+  }
+
+  html += '<div class="panel warn-panel" style="margin-top:16px">';
+  html += '<div class="panel-title">فاتورة تسوية للمزرعة (يومية أو لأي فترة)</div>';
+  html += '<div class="field-row">' +
+    '<label class="field"><span>من تاريخ</span><input type="date" id="settleFrom_'+farm.id+'" value="'+todayISO()+'" max="'+todayISO()+'"></label>' +
+    '<label class="field"><span>إلى تاريخ</span><input type="date" id="settleTo_'+farm.id+'" value="'+todayISO()+'" max="'+todayISO()+'"></label>' +
+  '</div>';
+  html += '<button class="btn primary" style="margin-top:10px" onclick="openFarmSettlement(\''+farm.id+'\')">عرض وطباعة فاتورة التسوية</button>';
+  html += '</div>';
+
+  html += '</div>';
+  return html;
+}
+function setFarmSalePaidMode(farmId, paid){
+  document.getElementById("farmSalePaidValue_"+farmId).value = paid ? "1" : "0";
+  document.getElementById("farmPaidBtnCash_"+farmId).className = "seg-btn" + (paid?" active":"");
+  document.getElementById("farmPaidBtnCredit_"+farmId).className = "seg-btn" + (!paid?" active":"");
+}
+function onFarmFishTypeChange(sel, farmId){
+  var opt = sel.options[sel.selectedIndex];
+  document.getElementById("farmSalePrice_"+farmId).value = opt.dataset.price;
+  document.getElementById("farmSaleCommission_"+farmId).value = opt.dataset.commission;
+}
+function submitFarmFishSale(e, farmId){
+  e.preventDefault();
+  var f = e.target;
+  var custSel = document.querySelector('select[name="farmSaleCustomer_'+farmId+'"]');
+  var customerId = custSel ? custSel.value : "";
+  if(customerId === "__new__") customerId = "";
+  var customer = DATA.customers.find(function(c){ return c.id === customerId; });
+  var paid = document.getElementById("farmSalePaidValue_"+farmId).value === "1";
+  var sale = finalizeFarmFishSale(farmId, {
+    date: f.date.value,
+    customerId: customerId,
+    customerName: customer ? customer.name : "",
+    fishType: f.fishType.value,
+    qty: f.qty.value,
+    price: f.price.value,
+    commissionPercent: f.commissionPercent.value,
+    paid: paid
+  });
+  if(!sale) return false;
+  renderTabContent();
+  CURRENT_RECEIPT = buildReceiptData("sale", sale.id);
+  printReceipt();
+  return false;
+}
+function openFarmSettlement(farmId){
+  var farm = DATA.farms.find(function(f){ return f.id === farmId; });
+  var from = document.getElementById("settleFrom_"+farmId).value;
+  var to = document.getElementById("settleTo_"+farmId).value;
+  var sales = DATA.sales.filter(function(s){ return s.farmFishSale && s.farmId===farmId && inRange(s.date, from, to); });
+  var rows = sales.map(function(s){
+    var l = s.lines[0];
+    return ["#"+s.invoiceNo, s.customerName, l.itemName, fmt(l.qty)+" كيلو", fmt(l.price), fmt(s.total), fmt(l.commissionPercent)+"%"];
+  });
+  var grossTotal = sales.reduce(function(a,s){ return a+s.total; }, 0);
+  var commissionTotal = sales.reduce(function(a,s){ return a+s.lines[0].commissionAmount; }, 0);
+  var netToFarm = grossTotal - commissionTotal;
+  var data = {
+    title: "فاتورة تسوية مبيعات — " + farm.name,
+    meta: [{label:"من", value:fmtDate(from)}, {label:"إلى", value:fmtDate(to)}, {label:"عدد الفواتير", value:sales.length}],
+    columns: ["مسلسل بيع","عميل","الصنف","الكمية","سعر الكيلو","الإجمالي","العمولة"],
+    rows: rows,
+    summaryLines: [
+      {label:"إجمالي البيع", value: fmt(grossTotal) + " ج"},
+      {label:"عمولة الحلقة", value: fmt(commissionTotal) + " ج"},
+      {label:"المبلغ الصافي المستحق", value: fmt(netToFarm) + " ج", bold:true, big:true}
+    ]
+  };
+  CURRENT_RECEIPT = data;
+  var el = document.getElementById("receipt-modal-holder");
+  el.innerHTML = '<div class="modal-overlay" onclick="if(event.target===this) closeReceiptModal()">' +
+    '<div class="panel modal-card" style="max-width:640px;max-height:85vh;overflow-y:auto" onclick="event.stopPropagation()">' +
+      receiptBodyHTML(data) +
+      '<div class="btn-row" style="margin-top:12px"><button class="btn primary" onclick="printReceipt()">طباعة</button><button class="btn ghost" onclick="closeReceiptModal()">إغلاق</button></div>' +
+    '</div></div>';
+}
+
+function renderFarmLedger(farm){
+  var runningBalance = (farm.ledger||[]).reduce(function(a,l){ return a+l.amount; }, 0);
+  var html = '<div style="margin-top:12px">';
+  html += '<div class="mini-stat">تقدر تدفع للمزرعة أي فلوس في أي وقت (مش لازم تستنى قفل الدورة) — الرصيد المستحق حاليًا: <b>'+fmt(runningBalance)+' ج</b></div>';
+  html += '<div class="tx-row" style="margin-top:10px;grid-template-columns:1fr 1fr 1fr auto">' +
+    '<input type="date" id="farmPayDate" value="'+todayISO()+'" max="'+todayISO()+'">' +
+    '<input type="number" id="farmPayAmount" placeholder="المبلغ المدفوع للمزرعة">' +
+    '<input type="text" id="farmPayNote" placeholder="ملاحظة">' +
+    '<button class="btn primary small" onclick="doPayFarm(\''+farm.id+'\')">تسجيل دفعة</button>' +
+  '</div>';
+  html += '<div class="panel-title" style="margin-top:12px">كشف حساب المزرعة</div>';
+  if(!(farm.ledger||[]).length) html += emptyMsg("لسه مفيش حركات");
+  else {
+    html += '<div class="ledger">';
+    farm.ledger.forEach(function(l){
+      html += '<div class="ledger-row" style="cursor:pointer" onclick="openReceipt(\'farmPayment\',\''+l.id+'\')"><span class="tag '+(l.amount>=0?"warn":"ok")+'">'+esc(l.kind)+'</span><span class="muted small">#'+(l.txNo||"-")+' · '+fmtDateTime(l.date,l.ts)+'</span>' +
+        '<span class="strong">'+fmt(Math.abs(l.amount))+' ج</span>' + (l.note?'<span class="muted small">'+esc(l.note)+'</span>':'') + '</div>';
+    });
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+function doPayFarm(farmId){
+  var amount = document.getElementById("farmPayAmount").value;
+  var note = document.getElementById("farmPayNote").value;
+  var date = document.getElementById("farmPayDate").value;
+  if(!amount) return;
+  var dateError = validateNotFutureDate(date);
+  if(dateError){ showToast(dateError); return; }
+  payFarm(farmId, amount, note, date);
+  renderTabContent();
+}
+
+/* ============================================================
+   TAB: Sales
+============================================================ */
+function renderSales(){
+  var firstItem = DATA.inventory[0];
+  var isFish = firstItem && firstItem.type === "سمك";
+  var html = '<div class="two-col">';
+  html += '<div class="panel form-panel">';
+  html += '<div class="panel-title">فاتورة بيع جديدة</div>';
+  html += '<label class="field"><span>التاريخ</span><input type="date" id="saleDate" value="'+todayISO()+'" max="'+todayISO()+'"></label>';
+  html += '<label class="field"><span>العميل *</span><div class="picker">' + customerPickerHTML("saleCustomer", "", true) + '</div></label>';
+  html += '<div id="salePaidToggle">' +
+    '<div class="field"><span>طريقة الدفع</span></div>' +
+    '<div class="seg">' +
+      '<button type="button" class="seg-btn active" id="paidBtnCash" onclick="setSalePaidMode(true)">كاش</button>' +
+      '<button type="button" class="seg-btn" id="paidBtnCredit" onclick="setSalePaidMode(false)">آجل</button>' +
+    '</div>' +
+    '<input type="hidden" id="salePaidValue" value="1">' +
+  '</div>';
+  html += '<div class="divider"></div>';
+  html += '<label class="field"><span>الصنف</span><select id="saleItem" onchange="onSaleItemChange()">';
+  DATA.inventory.forEach(function(i){ html += '<option value="'+i.id+'" data-type="'+esc(i.type)+'" data-unit="'+esc(i.unit)+'">'+esc(i.name)+' — متاح '+fmt(i.qty)+' '+esc(i.unit)+'</option>'; });
+  html += '</select></label>';
+
+  html += '<div id="saleQtyGroup" style="display:'+(isFish?"none":"block")+'">' +
+    '<label class="field"><span>الكمية</span><input type="number" id="saleQty"></label>' +
+  '</div>';
+  html += '<div id="saleBoxesGroup" style="display:'+(isFish?"block":"none")+'">' +
+    '<div class="field-row">' +
+      '<label class="field"><span>عدد البوكسات</span><input type="number" id="saleBoxes"></label>' +
+      '<label class="field"><span>وزن البوكس (كيلو)</span><input type="number" id="saleBoxWeight"></label>' +
+    '</div>' +
+  '</div>';
+  html += '<label class="field"><span>سعر الكيلو / الوحدة</span><input type="number" id="salePrice"></label>';
+  html += '<button class="btn ghost" type="button" onclick="addCartLine()">+ إضافة للفاتورة</button>';
+
+  if(UI.salesCart.length){
+    html += '<div class="cart-list">';
+    var cartTotal = 0;
+    UI.salesCart.forEach(function(l, idx){
+      cartTotal += l.qty*l.price;
+      html += '<div class="sale-row"><div>'+esc(l.itemName)+' <span class="muted">'+(l.boxes?(l.boxes+' بوكس × '+fmt(l.boxWeight)+' كيلو = '):'× ')+fmt(l.qty)+'</span></div>' +
+        '<div class="sale-row-right"><span class="strong">'+fmt(l.qty*l.price)+' ج</span><button class="btn ghost small danger" onclick="removeCartLine('+idx+')">حذف</button></div></div>';
+    });
+    html += '<div class="total-line">الإجمالي: <b>'+fmt(cartTotal)+' جنيه</b></div>';
+    html += '<button class="btn primary" onclick="doFinalizeSale()">إصدار الفاتورة وطباعتها</button>';
+    html += '</div>';
+  }
+  html += '</div>';
+
+  html += '<div class="panel"><div class="panel-title">آخر الفواتير</div>';
+  if(!DATA.sales.length) html += emptyMsg("لسه مفيش فواتير");
+  else {
+    html += '<div class="scroll-list">';
+    DATA.sales.slice(0,50).forEach(function(s){
+      html += '<div class="sale-row" style="cursor:pointer" onclick="openReceipt(\'sale\',\''+s.id+'\')"><div><div class="strong">فاتورة #'+s.invoiceNo+' — '+esc(s.customerName)+'</div>' +
+        '<div class="muted small">#'+(s.txNo||"-")+' · '+fmtDateTime(s.date,s.ts)+' · '+s.lines.length+' صنف'+(s.customerId ? (s.paid?' · كاش':' · دين') : '')+'</div></div>' +
+        '<div class="sale-row-right"><span class="strong">'+fmt(s.total)+' ج</span>' +
+        '<button class="btn ghost small" onclick="event.stopPropagation();confirmDeleteSale(\''+s.id+'\')">حذف</button></div></div>';
+    });
+    html += '</div>';
+  }
+  html += '</div></div>';
+  return html;
+}
+function setSalePaidMode(paid){
+  document.getElementById("salePaidValue").value = paid ? "1" : "0";
+  document.getElementById("paidBtnCash").className = "seg-btn" + (paid?" active":"");
+  document.getElementById("paidBtnCredit").className = "seg-btn" + (!paid?" active":"");
+}
+function onSaleItemChange(){
+  var sel = document.getElementById("saleItem");
+  var opt = sel.options[sel.selectedIndex];
+  var item = DATA.inventory.find(function(i){ return i.id === sel.value; });
+  if(item) document.getElementById("salePrice").value = item.sellPrice;
+  var isFish = opt && opt.dataset.type === "سمك";
+  document.getElementById("saleQtyGroup").style.display = isFish ? "none" : "block";
+  document.getElementById("saleBoxesGroup").style.display = isFish ? "block" : "none";
+}
+function addCartLine(){
+  var itemId = document.getElementById("saleItem").value;
+  var price = document.getElementById("salePrice").value;
+  var item = DATA.inventory.find(function(i){ return i.id === itemId; });
+  if(!item) return;
+  var line;
+  if(item.type === "سمك"){
+    var boxes = Number(document.getElementById("saleBoxes").value);
+    var boxWeight = Number(document.getElementById("saleBoxWeight").value);
+    if(!boxes || !boxWeight) return;
+    var qty = boxes*boxWeight;
+    line = {itemId:item.id, itemName:item.name, qty:qty, price:Number(price)||item.sellPrice, boxes:boxes, boxWeight:boxWeight};
+  } else {
+    var qty2 = document.getElementById("saleQty").value;
+    if(!qty2) return;
+    line = {itemId:item.id, itemName:item.name, qty:Number(qty2), price:Number(price)||item.sellPrice};
+  }
+  UI.salesCart.push(line);
+  renderTabContent();
+}
+function removeCartLine(idx){ UI.salesCart.splice(idx,1); renderTabContent(); }
+function doFinalizeSale(){
+  if(!UI.salesCart.length) return;
+  var custSel = document.querySelector('select[name="saleCustomer"]');
+  var customerId = custSel ? custSel.value : "";
+  if(customerId === "__new__") customerId = "";
+  if(!customerId){
+    showToast("لازم تختار أو تضيف عميل قبل إصدار الفاتورة");
+    return;
+  }
+  var customer = DATA.customers.find(function(c){ return c.id === customerId; });
+  var paidToggle = document.getElementById("salePaidValue");
+  var paid = paidToggle.value === "1";
+  var date = document.getElementById("saleDate").value;
+  var dateError = validateNotFutureDate(date);
+  if(dateError){ showToast(dateError); return; }
+  var sale = finalizeSale({customerId:customerId, customerName: customer.name, paid:paid, date:date, lines:UI.salesCart});
+  if(!sale) return; // validation failed inside finalizeSale, toast already shown
+  UI.salesCart = [];
+  renderTabContent();
+  CURRENT_RECEIPT = buildReceiptData("sale", sale.id);
+  printReceipt();
+}
+function confirmDeleteSale(id){ if(!requireAdmin()) return; deleteSale(id); renderTabContent(); }
+
+/* ============================================================
+   TAB: Customers / Suppliers (shared party UI)
+============================================================ */
+function renderPartyTab(kind){
+  var list = kind === "عميل" ? DATA.customers : DATA.suppliers;
+  var txLabel = kind === "عميل" ? "تحصيل" : "سداد";
+  var html = '<div class="two-col">';
+  html += '<form class="panel form-panel" onsubmit="return submitParty(event,\''+kind+'\')">';
+  html += '<div class="panel-title">إضافة '+kind+'</div>';
+  html += '<label class="field"><span>الاسم</span><input type="text" name="name" required></label>';
+  html += '<label class="field"><span>التليفون</span><input type="text" name="phone"></label>';
+  html += '<label class="field"><span>العنوان</span><input type="text" name="address"></label>';
+  html += '<label class="field"><span>ملاحظات</span><input type="text" name="notes"></label>';
+  html += '<button class="btn primary" type="submit">إضافة</button>';
+  html += '</form>';
+
+  html += '<div class="panel"><div class="panel-title">' + (kind==="عميل"?"العملاء":"الموردون") + '</div>';
+  var partyKey = kind==="عميل" ? "customers" : "suppliers";
+  html += searchBarHTML(partyKey, "دور بالاسم أو رقم التليفون…");
+  var partyQuery = UI.search[partyKey] || "";
+  var filteredList = list.filter(function(p){ return matchesSearch(p.name, partyQuery) || matchesSearch(p.phone, partyQuery); });
+  if(!list.length) html += emptyMsg("لسه مفيش بيانات مضافة");
+  else if(!filteredList.length) html += emptyMsg("مفيش نتايج تطابق البحث");
+  else {
+    html += '<div class="scroll-list">';
+    filteredList.forEach(function(p){
+      html += '<div class="party-card"><div class="party-head" style="cursor:pointer" onclick="openPartyDetail(\''+p.id+'\',\''+kind+'\')">' +
+        '<div><span class="strong">'+esc(p.name)+'</span>' + (p.phone?'<span class="muted small" style="margin-inline-start:8px">'+esc(p.phone)+'</span>':'') + '</div>' +
+        '<div class="balance '+(p.balance>0?"owe":p.balance<0?"credit":"")+'">' + (p.balance>0?("عليه "+fmt(p.balance)+" ج"):p.balance<0?("له "+fmt(Math.abs(p.balance))+" ج"):"صافي") + '</div></div>' +
+      '</div>';
+    });
+    html += '</div>';
+  }
+  html += '</div></div>';
+  return html;
+}
+function toggleParty(id){ UI.openParty[id] = !UI.openParty[id]; renderTabContent(); }
+function submitParty(e, kind){
+  e.preventDefault();
+  var f = e.target;
+  if(!f.name.value.trim()) return false;
+  var obj = {name:f.name.value.trim(), phone:f.phone.value.trim(), address:f.address.value.trim(), notes:f.notes.value.trim()};
+  if(kind === "عميل") saveCustomer(obj); else saveSupplier(obj);
+  renderTabContent();
+  return false;
+}
+function confirmDeleteParty(id, kind){
+  if(!requireAdmin()) return;
+  if(kind === "عميل") deleteCustomer(id); else deleteSupplier(id);
+  renderTabContent();
+}
+
+/* ============================================================
+   Party detail modal — isolated view per customer/supplier so
+   nothing mixes between different people, with an item-type
+   filter over their full transaction history.
+============================================================ */
+function buildPartyTransactions(p, kind, filter){
+  var rows = [];
+  if(kind === "عميل"){
+    DATA.sales.filter(function(s){ return s.customerId === p.id; }).forEach(function(s){
+      s.lines.forEach(function(l){
+        if(filter!=="all" && l.itemType!==filter) return;
+        rows.push({date:s.date, ts:s.ts, amount:l.qty*l.price, qty:l.qty, unit:(DATA.inventory.find(function(i){return i.id===l.itemId;})||{}).unit||"", sellPrice:l.price, costPrice:l.costPriceAtSale, label:"فاتورة #"+s.invoiceNo+" — "+l.itemName+(s.paid?" (كاش)":" (آجل)"), onclick:"openReceipt('sale','"+s.id+"')"});
+      });
+    });
+  } else {
+    DATA.purchases.filter(function(pu){ return pu.supplierId === p.id; }).forEach(function(pu){
+      var item = DATA.inventory.find(function(i){ return i.id===pu.itemId; });
+      var matches = filter==="all" || (item && item.type===filter);
+      if(matches) rows.push({date:pu.date, ts:pu.ts, amount:pu.qty*pu.costPrice, qty:pu.qty, unit:item?item.unit:"", costPrice:pu.costPrice, sellPrice:item?item.sellPrice:null, label:"شراء: "+pu.itemName, onclick:"openReceipt('purchase','"+pu.id+"')"});
+    });
+    DATA.farms.forEach(function(f){
+      f.expenses.filter(function(e){ return e.supplierId === p.id; }).forEach(function(e){
+        var item = e.itemId ? DATA.inventory.find(function(i){ return i.id===e.itemId; }) : null;
+        var matches = filter==="all" || (item && item.type===filter);
+        if(matches) rows.push({date:e.date, ts:e.ts, amount:e.amount, qty:e.qty, unit:e.unit, costPrice:e.costPrice, sellPrice:e.sellPrice, label:"مصروف مزرعة "+f.name+": "+e.desc, onclick:"openReceipt('farmExpense','"+e.id+"')"});
+      });
+    });
+  }
+  if(filter === "all"){
+    (p.ledger||[]).filter(function(l){ return l.kind==="تحصيل"||l.kind==="سداد"; }).forEach(function(l){
+      var receiptKind = kind==="عميل" ? "customerPayment" : "supplierPayment";
+      rows.push({date:l.date, ts:l.ts, amount:l.amount, label:l.kind, note:l.note, onclick:"openReceipt('"+receiptKind+"','"+l.id+"')"});
+    });
+  }
+  rows.sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
+  return rows;
+}
+function openPartyDetail(id, kind){
+  UI.partyDetailFilter = "all";
+  var list = kind==="عميل" ? DATA.customers : DATA.suppliers;
+  var p = list.find(function(x){ return x.id===id; });
+  if(!p) return;
+  renderPartyDetailModal(p, kind);
+}
+function renderPartyDetailModal(p, kind){
+  var filter = UI.partyDetailFilter || "all";
+  var html = '<div class="panel-title">' + esc(p.name) + '</div>';
+  html += '<form onsubmit="return submitPartyDetailEdit(event,\''+p.id+'\',\''+kind+'\')" class="form-panel">';
+  html += '<div class="field-row"><label class="field"><span>التليفون</span><input type="text" name="phone" value="'+esc(p.phone||"")+'"></label><label class="field"><span>العنوان</span><input type="text" name="address" value="'+esc(p.address||"")+'"></label></div>';
+  html += '<label class="field"><span>ملاحظات</span><input type="text" name="notes" value="'+esc(p.notes||"")+'"></label>';
+  html += '<button class="btn ghost small" type="submit" style="align-self:flex-start">حفظ التعديل</button>';
+  html += '</form>';
+
+  html += '<div class="total-line" style="margin-top:10px">الرصيد الحالي: <b>' + (p.balance>0?("عليه "+fmt(p.balance)+" ج"):p.balance<0?("له "+fmt(Math.abs(p.balance))+" ج"):"صافي") + '</b></div>';
+
+  html += '<div class="tx-row" style="grid-template-columns:1fr 1fr 1fr auto;margin-top:10px">' +
+    '<input type="date" id="pd_pay_date" value="'+todayISO()+'" max="'+todayISO()+'">' +
+    '<input type="number" id="pd_pay_amount" placeholder="المبلغ">' +
+    '<input type="text" id="pd_pay_note" placeholder="ملاحظة">' +
+    '<button class="btn primary small" onclick="doPartyDetailPayment(\''+p.id+'\',\''+kind+'\')">'+(kind==="عميل"?"تحصيل":"سداد")+'</button>' +
+  '</div>';
+
+  html += '<label class="field" style="margin-top:12px"><span>فلتر نوع الصنف</span><select onchange="setPartyDetailFilter(this.value,\''+p.id+'\',\''+kind+'\')">' +
+    '<option value="all"'+(filter==="all"?" selected":"")+'>الكل</option>' +
+    '<option value="سمك"'+(filter==="سمك"?" selected":"")+'>سمك</option>' +
+    '<option value="علف"'+(filter==="علف"?" selected":"")+'>علف</option>' +
+    '<option value="زريعة"'+(filter==="زريعة"?" selected":"")+'>زريعة</option>' +
+    '<option value="أخرى"'+(filter==="أخرى"?" selected":"")+'>أخرى</option>' +
+  '</select></label>';
+
+  html += '<div class="panel-title" style="margin-top:10px">كل العمليات</div>';
+  var rows = buildPartyTransactions(p, kind, filter);
+  if(!rows.length) html += emptyMsg("لا عمليات تطابق الفلتر");
+  else {
+    html += '<div class="scroll-list">';
+    rows.forEach(function(r){
+      var priceInfo = "";
+      if(r.qty){
+        priceInfo = ' · ' + fmt(r.qty) + ' ' + (r.unit||"");
+        if(r.costPrice) priceInfo += ' · شراء ' + fmt(r.costPrice);
+        if(r.sellPrice) priceInfo += ' · بيع ' + fmt(r.sellPrice);
+      }
+      html += '<div class="sale-row" style="cursor:pointer" onclick="'+r.onclick+'"><div><div class="strong">'+esc(r.label)+'</div><div class="muted small">'+fmtDateTime(r.date,r.ts)+priceInfo+(r.note?(' · '+esc(r.note)):'')+'</div></div><div class="strong">'+fmt(r.amount)+' ج</div></div>';
+    });
+    html += '</div>';
+  }
+
+  var el = document.getElementById("receipt-modal-holder");
+  el.innerHTML = '<div class="modal-overlay" onclick="if(event.target===this) closeReceiptModal()">' +
+    '<div class="panel modal-card" style="max-width:560px;max-height:85vh;overflow-y:auto" onclick="event.stopPropagation()">' + html +
+    '<div class="btn-row" style="margin-top:12px"><button class="btn ghost danger" onclick="confirmDeletePartyModal(\''+p.id+'\',\''+kind+'\')">حذف</button><button class="btn primary" onclick="closeReceiptModal()">تم / إغلاق</button></div></div></div>';
+}
+function setPartyDetailFilter(val, id, kind){
+  UI.partyDetailFilter = val;
+  var list = kind==="عميل" ? DATA.customers : DATA.suppliers;
+  var p = list.find(function(x){ return x.id===id; });
+  renderPartyDetailModal(p, kind);
+}
+function submitPartyDetailEdit(e, id, kind){
+  e.preventDefault();
+  var f = e.target;
+  var obj = {id:id, phone:f.phone.value.trim(), address:f.address.value.trim(), notes:f.notes.value.trim()};
+  if(kind === "عميل") saveCustomer(obj); else saveSupplier(obj);
+  showToast("اتحفظ التعديل");
+  return false;
+}
+function doPartyDetailPayment(id, kind){
+  var amount = document.getElementById("pd_pay_amount").value;
+  var note = document.getElementById("pd_pay_note").value;
+  var date = document.getElementById("pd_pay_date").value;
+  if(!amount) return;
+  var dateError = validateNotFutureDate(date);
+  if(dateError){ showToast(dateError); return; }
+  if(kind === "عميل") customerPayment(id, amount, note, date); else supplierPayment(id, amount, note, date);
+  var list = kind==="عميل" ? DATA.customers : DATA.suppliers;
+  var p = list.find(function(x){ return x.id===id; });
+  renderPartyDetailModal(p, kind);
+}
+function confirmDeletePartyModal(id, kind){
+  if(!requireAdmin()) return;
+  if(kind === "عميل") deleteCustomer(id); else deleteSupplier(id);
+  closeReceiptModal();
+  renderTabContent();
+}
+
+/* ============================================================
+   TAB: Reports
+============================================================ */
+function renderReports(){
+  var from = UI.reportsFrom, to = UI.reportsTo;
+
+  var filteredProfit = DATA.profitLog.filter(function(p){ return inRange(p.date, from, to); });
+  var byKind = {};
+  filteredProfit.forEach(function(p){ byKind[p.kind] = (byKind[p.kind]||0) + p.amount; });
+  var totalProfit = filteredProfit.reduce(function(a,p){ return a+p.amount; }, 0);
+
+  var filteredSales = DATA.sales.filter(function(s){ return inRange(s.date, from, to); });
+  var totalRevenue = filteredSales.reduce(function(a,s){ return a+s.total; }, 0);
+
+  var allExpenses = [];
+  DATA.farms.forEach(function(f){ f.expenses.forEach(function(e){ allExpenses.push(Object.assign({},e,{farmName:f.name})); }); });
+  var filteredExpenses = allExpenses.filter(function(e){ return inRange(e.date, from, to); });
+  var totalFarmExpenses = filteredExpenses.reduce(function(a,e){ return a+e.amount; }, 0);
+
+  var filteredShopExpenses = DATA.shopExpenses.filter(function(e){ return inRange(e.date, from, to); });
+  var totalShopExpensesOnly = filteredShopExpenses.filter(function(e){ return !e.isPayroll; }).reduce(function(a,e){ return a+e.amount; }, 0);
+  var totalPayroll = filteredShopExpenses.filter(function(e){ return e.isPayroll; }).reduce(function(a,e){ return a+e.amount; }, 0);
+  var totalShopExpenses = totalShopExpensesOnly + totalPayroll;
+  var netAfterShopExpenses = totalProfit - totalShopExpenses;
+
+  var customerCollections = [];
+  DATA.customers.forEach(function(c){ (c.ledger||[]).forEach(function(l){ if(l.kind==="تحصيل" && inRange(l.date, from, to)) customerCollections.push(Object.assign({},l,{partyName:c.name})); }); });
+  var totalCustomerCollections = customerCollections.reduce(function(a,l){ return a+l.amount; }, 0);
+
+  var supplierPayments = [];
+  DATA.suppliers.forEach(function(s){ (s.ledger||[]).forEach(function(l){ if(l.kind==="سداد" && inRange(l.date, from, to)) supplierPayments.push(Object.assign({},l,{partyName:s.name})); }); });
+  var totalSupplierPayments = supplierPayments.reduce(function(a,l){ return a+l.amount; }, 0);
+
+  var farmPayments = [];
+  DATA.farms.forEach(function(f){ (f.ledger||[]).forEach(function(l){ if(l.kind==="دفعة للمزرعة" && inRange(l.date, from, to)) farmPayments.push(Object.assign({},l,{partyName:f.name})); }); });
+  var totalFarmPayments = farmPayments.reduce(function(a,l){ return a+Math.abs(l.amount); }, 0);
+
+  var html = '<div class="grid-dash">';
+  html += '<div class="panel"><div class="panel-title">اختار الفترة</div><div class="field-row">' +
+    '<label class="field"><span>من تاريخ</span><input type="date" id="repFrom" value="'+from+'" onchange="setReportRange()"></label>' +
+    '<label class="field"><span>إلى تاريخ</span><input type="date" id="repTo" value="'+to+'" onchange="setReportRange()"></label>' +
+  '</div></div>';
+
+  html += '<div class="panel"><div class="panel-title">تصدير لإكسيل (CSV)</div><div class="btn-row">' +
+    '<button class="btn primary small" onclick="exportLedgerCSV()">دفتر العمليات الشامل (الأنضف)</button>' +
+    '<button class="btn ghost small" onclick="exportInventoryCSV()">المخزون</button>' +
+    '<button class="btn ghost small" onclick="exportSalesCSV()">المبيعات</button>' +
+    '<button class="btn ghost small" onclick="exportPartiesCSV(\'عميل\')">العملاء</button>' +
+    '<button class="btn ghost small" onclick="exportPartiesCSV(\'مورد\')">الموردين</button>' +
+    '<button class="btn ghost small" onclick="exportFarmExpensesCSV()">مصروفات المزارع</button>' +
+    '<button class="btn ghost small" onclick="exportProfitCSV()">الأرباح</button>' +
+  '</div></div>';
+
+  html += '<div class="stats-row">' +
+    statCard("إجمالي المبيعات", fmt(totalRevenue)+" ج", "teal") +
+    statCard("الربح قبل مصروفات الحلقة", fmt(totalProfit)+" ج", "rust") +
+    statCard("مصروفات الحلقة (عامة + مرتبات)", fmt(totalShopExpenses)+" ج", "teal") +
+    statCard("الربح بعد مصروفات الحلقة", fmt(netAfterShopExpenses)+" ج", "rust") +
+  '</div>';
+  html += '<div class="stats-row">' +
+    statCard("منها مرتبات الموظفين", fmt(totalPayroll)+" ج", "teal") +
+    statCard("مصروفات المزارع (تخص المزارع نفسها)", fmt(totalFarmExpenses)+" ج", "rust") +
+    statCard("عدد الفواتير", filteredSales.length, "teal") +
+  '</div>';
+  html += '<div class="stats-row">' +
+    statCard("تحصيل من العملاء", fmt(totalCustomerCollections)+" ج", "rust") +
+    statCard("سداد للموردين", fmt(totalSupplierPayments)+" ج", "teal") +
+    statCard("دفعات للمزارع", fmt(totalFarmPayments)+" ج", "rust") +
+  '</div>';
+
+  html += '<div class="panel"><div class="panel-title">تحصيلات وسدادات بالفترة</div>';
+  var allMoney = customerCollections.map(function(l){ return Object.assign({},l,{__label:"تحصيل من عميل: "+l.partyName}); })
+    .concat(supplierPayments.map(function(l){ return Object.assign({},l,{__label:"سداد لمورد: "+l.partyName}); }))
+    .concat(farmPayments.map(function(l){ return Object.assign({},l,{__label:"دفعة لمزرعة: "+l.partyName, amount:Math.abs(l.amount)}); }))
+    .sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
+  if(!allMoney.length) html += emptyMsg("لا تحصيلات أو سدادات في الفترة دي");
+  else {
+    html += '<div class="scroll-list">';
+    allMoney.forEach(function(l){
+      html += '<div class="sale-row"><div><div class="strong">'+esc(l.__label)+'</div><div class="muted small">'+fmtDateTime(l.date,l.ts)+(l.note?' · '+esc(l.note):'')+'</div></div><div class="strong">'+fmt(l.amount)+' ج</div></div>';
+    });
+    html += '</div>';
+  }
+  html += '</div>';
+
+  html += '<div class="panel"><div class="panel-title">تفصيل الربح حسب النوع</div>';
+  var kinds = Object.keys(byKind);
+  if(!kinds.length) html += emptyMsg("مفيش أرباح مسجلة في الفترة دي");
+  else { html += '<div class="chip-row">'; kinds.forEach(function(k){ html += '<span class="chip">'+esc(k)+': '+fmt(byKind[k])+' ج</span>'; }); html += '</div>'; }
+  html += '</div>';
+
+  html += '<div class="panel"><div class="panel-title">مصروفات المزارع بالفترة</div>';
+  if(!filteredExpenses.length) html += emptyMsg("لا مصروفات في الفترة دي");
+  else {
+    html += '<div class="scroll-list">';
+    filteredExpenses.forEach(function(e){
+      html += '<div class="sale-row" style="cursor:pointer" onclick="openReceipt(\'farmExpense\',\''+e.id+'\')"><div><div class="strong">'+esc(e.farmName)+' — '+esc(e.desc)+'</div><div class="muted small">#'+(e.txNo||"-")+' · '+esc(e.type)+' · '+fmtDateTime(e.date,e.ts)+'</div></div><div class="strong">'+fmt(e.amount)+' ج</div></div>';
+    });
+    html += '</div>';
+  }
+  html += '</div>';
+
+  html += '<div class="panel"><div class="panel-title">ربح كل مزرعة على حدة (بالفترة)</div>';
+  if(!DATA.farms.length) html += emptyMsg("لسه مفيش مزارع");
+  else {
+    html += '<table class="table"><thead><tr><th>المزرعة</th><th>ربح السمك</th><th>ربح العلف والزريعة</th><th>الإجمالي</th></tr></thead><tbody>';
+    DATA.farms.forEach(function(f){
+      var fp = filteredProfit.filter(function(p){ return p.farmId === f.id; });
+      var fish = fp.filter(function(p){ return p.kind==="سمك"; }).reduce(function(a,p){ return a+p.amount; }, 0);
+      var feed = fp.filter(function(p){ return p.kind==="علف وزريعة"; }).reduce(function(a,p){ return a+p.amount; }, 0);
+      html += '<tr><td>'+esc(f.name)+'</td><td>'+fmt(fish)+' ج</td><td>'+fmt(feed)+' ج</td><td class="strong">'+fmt(fish+feed)+' ج</td></tr>';
+    });
+    html += '</tbody></table>';
+  }
+  html += '</div></div>';
+  return html;
+}
+function setReportRange(){ UI.reportsFrom = document.getElementById("repFrom").value; UI.reportsTo = document.getElementById("repTo").value; renderTabContent(); }
+
+/* ============================================================
+   TAB: Shop's own general expenses
+============================================================ */
+function renderShopExpenses(){
+  var total = DATA.shopExpenses.reduce(function(a,e){ return a+e.amount; }, 0);
+  var html = '<div class="two-col">';
+  html += '<form class="panel form-panel" onsubmit="return submitShopExpense(event)">';
+  html += '<div class="panel-title">مصروف على الحلقة</div>';
+  html += '<label class="field"><span>التاريخ</span><input type="date" name="date" value="'+todayISO()+'" max="'+todayISO()+'"></label>';
+  html += '<label class="field"><span>البيان</span><input type="text" name="desc" placeholder="مثلاً: إيجار، كهرباء، تلج، عمالة" required></label>';
+  html += '<label class="field"><span>المبلغ</span><input type="number" name="amount" required></label>';
+  html += '<button class="btn primary" type="submit">تسجيل المصروف</button>';
+  html += '</form>';
+
+  html += '<div class="panel"><div class="panel-title-row"><div class="panel-title">مصروفات الحلقة</div><div class="strong">الإجمالي: '+fmt(total)+' ج</div></div>';
+  if(!DATA.shopExpenses.length) html += emptyMsg("لسه مفيش مصروفات مسجلة");
+  else {
+    html += '<div class="scroll-list">';
+    DATA.shopExpenses.forEach(function(e){
+      html += '<div class="sale-row" style="cursor:pointer" onclick="openReceipt(\'shopExpense\',\''+e.id+'\')"><div><div class="strong">'+esc(e.desc)+'</div><div class="muted small">#'+(e.txNo||"-")+' · '+fmtDateTime(e.date,e.ts)+'</div></div>' +
+        '<div class="sale-row-right"><span class="strong">'+fmt(e.amount)+' ج</span><button class="btn ghost small danger" onclick="event.stopPropagation();confirmDeleteShopExpense(\''+e.id+'\')">حذف</button></div></div>';
+    });
+    html += '</div>';
+  }
+  html += '</div></div>';
+  return html;
+}
+function submitShopExpense(e){
+  e.preventDefault();
+  var f = e.target;
+  if(!f.desc.value.trim() || !f.amount.value) return false;
+  addShopExpense({date:f.date.value, desc:f.desc.value.trim(), amount:f.amount.value});
+  renderTabContent();
+  return false;
+}
+function confirmDeleteShopExpense(id){ if(!requireAdmin()) return; deleteShopExpense(id); renderTabContent(); }
+
+/* ============================================================
+   TAB: Employees & payroll
+============================================================ */
+function renderEmployees(){
+  var blank = {name:"", role:"", phone:"", salaryType:"شهري", salaryAmount:"", startDate:todayISO(), notes:""};
+  var editing = UI.editingEmployee;
+  var form = editing || blank;
+  var html = '<div class="two-col">';
+  html += '<form class="panel form-panel" onsubmit="return submitEmployee(event)">';
+  html += '<div class="panel-title">'+(editing&&editing.id?"تعديل موظف":"إضافة موظف/عامل")+'</div>';
+  html += '<label class="field"><span>الاسم</span><input type="text" name="name" value="'+esc(form.name)+'" required></label>';
+  html += '<div class="field-row">' +
+    '<label class="field"><span>الوظيفة</span><input type="text" name="role" value="'+esc(form.role)+'" placeholder="مثلاً: عامل حصاد، سائق"></label>' +
+    '<label class="field"><span>التليفون</span><input type="text" name="phone" value="'+esc(form.phone||"")+'"></label>' +
+  '</div>';
+  html += '<div class="field-row">' +
+    '<label class="field"><span>نوع الأجر</span><select name="salaryType">' +
+      '<option value="شهري"'+(form.salaryType==="شهري"?" selected":"")+'>شهري</option>' +
+      '<option value="يومي"'+(form.salaryType==="يومي"?" selected":"")+'>يومي</option>' +
+    '</select></label>' +
+    '<label class="field"><span>قيمة الأجر</span><input type="number" name="salaryAmount" value="'+esc(form.salaryAmount)+'"></label>' +
+  '</div>';
+  html += '<label class="field"><span>تاريخ بداية العمل</span><input type="date" name="startDate" value="'+(form.startDate||todayISO())+'"></label>';
+  html += '<label class="field"><span>ملاحظات</span><input type="text" name="notes" value="'+esc(form.notes||"")+'"></label>';
+  html += '<input type="hidden" name="empId" value="'+(editing&&editing.id?editing.id:"")+'">';
+  html += '<div class="btn-row"><button class="btn primary" type="submit">'+(editing&&editing.id?"حفظ التعديل":"إضافة")+'</button>';
+  if(editing) html += '<button class="btn ghost" type="button" onclick="cancelEditEmployee()">إلغاء</button>';
+  html += '</div></form>';
+
+  html += '<div class="panel"><div class="panel-title">الموظفين والعمال</div>';
+  html += searchBarHTML("employees", "دور بالاسم أو الوظيفة أو التليفون…");
+  var empQuery = UI.search.employees || "";
+  var filteredEmployees = DATA.employees.filter(function(emp){ return matchesSearch(emp.name, empQuery) || matchesSearch(emp.role, empQuery) || matchesSearch(emp.phone, empQuery); });
+  if(!DATA.employees.length) html += emptyMsg("لسه مفيش موظفين مضافين");
+  else if(!filteredEmployees.length) html += emptyMsg("مفيش نتايج تطابق البحث");
+  else {
+    html += '<div class="scroll-list">';
+    filteredEmployees.forEach(function(emp){
+      var payments = DATA.staffPayments.filter(function(p){ return p.employeeId === emp.id; });
+      var totalPaid = payments.reduce(function(a,p){ return a+p.amount; }, 0);
+      var isOpen = UI.openParty["emp_"+emp.id];
+      html += '<div class="party-card"><div class="party-head" onclick="toggleEmployee(\''+emp.id+'\')">' +
+        '<div><span class="strong">'+esc(emp.name)+'</span><span class="muted small" style="margin-inline-start:8px">'+esc(emp.role||"")+'</span></div>' +
+        '<div class="muted small">'+esc(emp.salaryType)+': '+fmt(emp.salaryAmount)+' ج</div>' +
+      '</div>';
+      if(isOpen){
+        html += '<div class="party-body">';
+        html += '<div class="muted small">بدأ العمل: '+fmtDate(emp.startDate)+(emp.phone?' · '+esc(emp.phone):'')+'</div>';
+        if(emp.notes) html += '<div class="muted small">ملاحظات: '+esc(emp.notes)+'</div>';
+        html += '<div class="mini-stat" style="margin-top:8px">إجمالي المدفوع له: <b>'+fmt(totalPaid)+' ج</b></div>';
+        html += '<div class="tx-row" style="margin-top:10px">' +
+          '<input type="date" id="staffPayDate_'+emp.id+'" value="'+todayISO()+'" max="'+todayISO()+'">' +
+          '<input type="number" id="staffPayAmount_'+emp.id+'" placeholder="المبلغ" value="'+(emp.salaryAmount||"")+'">' +
+          '<button class="btn primary small" onclick="doPayStaff(\''+emp.id+'\')">دفع مرتب/يومية</button>' +
+        '</div>';
+        html += '<div class="panel-title" style="margin-top:10px;font-size:13px">سجل الصرف</div>';
+        if(!payments.length) html += emptyMsg("لسه مفيش مدفوعات");
+        else {
+          html += '<div class="ledger">';
+          payments.forEach(function(p){
+            html += '<div class="ledger-row"><span class="tag ok">صرف</span><span class="muted small">#'+(p.txNo||"-")+' · '+fmtDate(p.date)+'</span><span class="strong">'+fmt(p.amount)+' ج</span>'+(p.note?'<span class="muted small">'+esc(p.note)+'</span>':'')+'</div>';
+          });
+          html += '</div>';
+        }
+        html += '<div class="btn-row" style="margin-top:10px">' +
+          '<button class="btn ghost small" onclick="startEditEmployee(\''+emp.id+'\')">تعديل البيانات</button>' +
+          '<button class="btn ghost small danger" onclick="confirmDeleteEmployee(\''+emp.id+'\')">حذف</button>' +
+        '</div>';
+        html += '</div>';
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+  }
+  html += '</div></div>';
+  return html;
+}
+function toggleEmployee(id){ UI.openParty["emp_"+id] = !UI.openParty["emp_"+id]; renderTabContent(); }
+function submitEmployee(e){
+  e.preventDefault();
+  var f = e.target;
+  if(!f.name.value.trim()) return false;
+  saveEmployee({
+    id: f.empId.value || null,
+    name: f.name.value.trim(), role: f.role.value.trim(), phone: f.phone.value.trim(),
+    salaryType: f.salaryType.value, salaryAmount: Number(f.salaryAmount.value)||0,
+    startDate: f.startDate.value, notes: f.notes.value.trim()
+  });
+  UI.editingEmployee = null;
+  renderTabContent();
+  return false;
+}
+function startEditEmployee(id){ UI.editingEmployee = Object.assign({}, DATA.employees.find(function(e){ return e.id===id; })); renderTabContent(); }
+function cancelEditEmployee(){ UI.editingEmployee = null; renderTabContent(); }
+function confirmDeleteEmployee(id){ if(!requireAdmin()) return; deleteEmployee(id); renderTabContent(); }
+function doPayStaff(employeeId){
+  var amount = document.getElementById("staffPayAmount_"+employeeId).value;
+  var date = document.getElementById("staffPayDate_"+employeeId).value;
+  if(!amount) return;
+  payStaff(employeeId, {amount:amount, date:date});
+  renderTabContent();
+}
+
+/* ============================================================
+   TAB: Item card — full picture + complete transaction history
+============================================================ */
+function renderItemCard(){
+  if(!UI.reportsItemId && DATA.inventory.length) UI.reportsItemId = DATA.inventory[0].id;
+  var from = UI.reportsFrom, to = UI.reportsTo;
+  var html = '<div class="grid-dash">';
+
+  html += '<div class="panel"><div class="field-row">' +
+    '<label class="field"><span>من تاريخ</span><input type="date" id="cardFrom" value="'+from+'" max="'+todayISO()+'" onchange="setCardRange()"></label>' +
+    '<label class="field"><span>إلى تاريخ</span><input type="date" id="cardTo" value="'+to+'" max="'+todayISO()+'" onchange="setCardRange()"></label>' +
+  '</div>' +
+  '<label class="field" style="margin-top:8px"><span>اختار الصنف</span><select id="repItem" onchange="setReportItem()">';
+  DATA.inventory.forEach(function(i){ html += '<option value="'+i.id+'"'+(i.id===UI.reportsItemId?" selected":"")+'>'+esc(i.name)+'</option>'; });
+  html += '</select></label>' + searchBarHTML("itemCard", "دور بالبيان أو الجهة أو رقم العملية…") + '</div>';
+
+  var item = DATA.inventory.find(function(i){ return i.id === UI.reportsItemId; });
+  if(item){
+    // Build one unified list of every movement of this item: goods received (in),
+    // sold to customers (out), and drawn out for a farm's expenses (out).
+    var moves = [];
+    DATA.purchases.filter(function(p){ return p.itemId===item.id; }).forEach(function(p){
+      moves.push({txNo:p.txNo, date:p.date, kind:"استلام بضاعة", party:p.supplierName||"بدون مورد", out:0, inQty:p.qty, sellPrice:null, costPrice:p.costPrice, openKind:"purchase", openId:p.id});
+    });
+    DATA.sales.forEach(function(s){
+      s.lines.forEach(function(l){
+        if(l.itemId===item.id) moves.push({txNo:s.txNo, date:s.date, kind:"بيع", party:s.customerName, out:l.qty, inQty:0, sellPrice:l.price, costPrice:l.costPriceAtSale, openKind:"sale", openId:s.id});
+      });
+    });
+    DATA.farms.forEach(function(f){
+      f.expenses.forEach(function(e){
+        if(e.itemId===item.id) moves.push({txNo:e.txNo, date:e.date, kind:"صرف على مزرعة", party:f.name, out:e.qty, inQty:0, sellPrice:e.sellPrice, costPrice:e.costPrice, openKind:"farmExpense", openId:e.id});
+      });
+      f.cycles.forEach(function(c){
+        c.days.forEach(function(d){
+          if(d.itemId===item.id) moves.push({txNo:d.txNo, date:d.date, kind:"حصاد من مزرعة", party:f.name, out:0, inQty:d.kg, sellPrice:d.sellPrice, costPrice:d.price, openKind:"harvestDay", openId:d.id});
+        });
+      });
+    });
+    moves.sort(function(a,b){ return (a.txNo||0) - (b.txNo||0); });
+    var running = 0;
+    moves.forEach(function(m){ running += m.inQty - m.out; m.balanceAfter = running; });
+    moves.reverse();
+    var filtered = moves.filter(function(m){ return inRange(m.date, from, to); });
+    var icQuery = UI.search.itemCard || "";
+    if(icQuery){
+      filtered = filtered.filter(function(m){
+        return matchesSearch(m.kind, icQuery) || matchesSearch(m.party, icQuery) || matchesSearch(String(m.txNo||""), icQuery);
+      });
+    }
+
+    var totalIn = filtered.reduce(function(a,m){ return a+m.inQty; }, 0);
+    var totalOut = filtered.reduce(function(a,m){ return a+m.out; }, 0);
+    var itemProfit = DATA.profitLog.filter(function(p){ return p.itemId===item.id && inRange(p.date, from, to); }).reduce(function(a,p){ return a+p.amount; }, 0);
+
+    html += '<div class="stats-row">' +
+      statCard("الرصيد الحالي", fmt(item.qty)+" "+esc(item.unit), "teal") +
+      statCard("سعر التكلفة", fmt(item.costPrice)+" ج", "rust") +
+      statCard("سعر البيع", fmt(item.sellPrice)+" ج", "teal") +
+      statCard("هامش الربح للوحدة", fmt(item.sellPrice-item.costPrice)+" ج", "rust") +
+    '</div>';
+    html += '<div class="panel"><div class="total-line">استلام في الفترة: <b>'+fmt(totalIn)+' '+esc(item.unit)+'</b> — صرف (بيع أو مزارع) في الفترة: <b>'+fmt(totalOut)+' '+esc(item.unit)+'</b></div>' +
+      '<div class="total-line">إجمالي الربح من الصنف ده في الفترة: <b>'+fmt(itemProfit)+' ج</b></div></div>';
+
+    html += '<div class="panel"><div class="panel-title">كل العمليات — دفتر الصنف</div>';
+    if(!filtered.length) html += emptyMsg("لا عمليات في الفترة دي");
+    else {
+      html += '<div style="overflow-x:auto"><table class="table"><thead><tr>' +
+        '<th>رقم العملية</th><th>التاريخ</th><th>اليوم</th><th>البيان</th><th>الجهة</th><th>صرف</th><th>استلام</th><th>سعر البيع</th><th>سعر الشراء</th><th>الرصيد المتبقي</th>' +
+      '</tr></thead><tbody>';
+      filtered.forEach(function(m){
+        html += '<tr style="cursor:pointer" onclick="openReceipt(\''+m.openKind+'\',\''+m.openId+'\')">' +
+          '<td>'+(m.txNo||"-")+'</td>' +
+          '<td>'+fmtDate(m.date)+'</td>' +
+          '<td>'+fmtDay(m.date)+'</td>' +
+          '<td>'+esc(m.kind)+'</td>' +
+          '<td>'+esc(m.party)+'</td>' +
+          '<td>'+(m.out?fmt(m.out):"-")+'</td>' +
+          '<td>'+(m.inQty?fmt(m.inQty):"-")+'</td>' +
+          '<td>'+(m.sellPrice!=null?fmt(m.sellPrice):"-")+'</td>' +
+          '<td>'+(m.costPrice!=null?fmt(m.costPrice):"-")+'</td>' +
+          '<td class="strong">'+fmt(m.balanceAfter)+'</td>' +
+        '</tr>';
+      });
+      html += '</tbody></table></div>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+function setCardRange(){ UI.reportsFrom = document.getElementById("cardFrom").value; UI.reportsTo = document.getElementById("cardTo").value; renderTabContent(); }
+function setReportItem(){ UI.reportsItemId = document.getElementById("repItem").value; renderTabContent(); }
+
+/* ============================================================
+   Main render / tab switching
+============================================================ */
+var TABS = [
+  {id:"dash", label:"الرئيسية", icon:"ledger"},
+  {id:"goods", label:"البضاعة", icon:"sack"},
+  {id:"farms", label:"المزارع", icon:"farm"},
+  {id:"sales", label:"البيع", icon:"fish"},
+  {id:"customers", label:"العملاء", icon:"users"},
+  {id:"suppliers", label:"الموردين", icon:"truck"},
+  {id:"shopExpenses", label:"مصروفات الحلقة", icon:"sack"},
+  {id:"employees", label:"الموظفين", icon:"users"},
+  {id:"itemCard", label:"كارت الصنف", icon:"chart"},
+  {id:"reports", label:"التقارير", icon:"chart"},
+  {id:"users", label:"المستخدمين", icon:"users", adminOnly:true}
+];
+
+function setTab(id){ UI.tab = id; render(); }
+
+function renderTabContent(){
+  var el = document.getElementById("tab-content");
+  if(!el) return;
+  el.innerHTML = tabHTML(UI.tab);
+}
+function tabHTML(tab){
+  var meta = TABS.find(function(t){ return t.id === tab; });
+  if(meta && meta.adminOnly && CURRENT_ROLE !== "admin"){
+    return '<div class="panel">' + emptyMsg("الصفحة دي للأدمن بس") + '</div>';
+  }
+  switch(tab){
+    case "dash": return renderDash();
+    case "goods": return renderGoods();
+    case "farms": return renderFarms();
+    case "sales": return renderSales();
+    case "customers": return renderPartyTab("عميل");
+    case "suppliers": return renderPartyTab("مورد");
+    case "shopExpenses": return renderShopExpenses();
+    case "employees": return renderEmployees();
+    case "itemCard": return renderItemCard();
+    case "reports": return renderReports();
+    case "users": return renderUsersTab();
+    default: return "";
+  }
+}
+
+function render(){
+  var root = document.getElementById("app");
+  var isAdmin = CURRENT_ROLE === "admin";
+  var tabsHTML = TABS.filter(function(t){ return !t.adminOnly || isAdmin; }).map(function(t){
+    return '<button class="tab '+(UI.tab===t.id?"active":"")+'" onclick="setTab(\''+t.id+'\')">' + ICONS[t.icon] + ' ' + t.label + '</button>';
+  }).join("");
+
+  root.innerHTML =
+    '<div class="app-root" dir="rtl">' +
+      '<header class="topbar">' +
+        '<div class="top-actions">' +
+          (isAdmin ? '<button onclick="openShopSettings()">بيانات الحلقة</button>' : '') +
+          '<button onclick="exportBackup()">نسخة احتياطية</button>' +
+          (isAdmin ? '<button onclick="document.getElementById(\'importFile\').click()">استرجاع نسخة</button>' : '') +
+          '<button onclick="doLogout()">تسجيل خروج</button>' +
+        '</div>' +
+        '<div class="brand">' + (DATA.shopInfo && DATA.shopInfo.logo ? '<img src="'+DATA.shopInfo.logo+'" class="brand-logo-img">' : '<span class="brand-mark">🐟</span>') + '<div><div class="brand-title">' + esc((DATA.shopInfo&&DATA.shopInfo.name)||SHOP_NAME) + '</div><div class="brand-subname">'+esc((DATA.shopInfo&&DATA.shopInfo.subtitle)||"الحج السيد شميس")+'</div><div class="brand-sub">'+esc(CURRENT_SESSION_USER||"")+(isAdmin?" (أدمن)":" (مستخدم)")+'</div></div></div>' +
+        '<div id="save-indicator"></div>' +
+      '</header>' +
+      '<nav class="tabs">' + tabsHTML + '</nav>' +
+      '<main class="content" id="tab-content">' + tabHTML(UI.tab) + '</main>' +
+      '<div class="app-version" id="live-clock"></div>' +
+      '<div class="app-version">' + SHOP_NAME + ' — نسخة ' + APP_VERSION + ' (محفوظ على هذا الجهاز فقط)</div>' +
+      '<div id="toast-holder"></div>' +
+      '<input type="file" id="importFile" accept="application/json" style="display:none" onchange="handleImportFile(this)">' +
+      '<div id="receipt-modal-holder"></div>' +
+    '</div>';
+  updateSaveIndicator();
+}
+function openShopSettings(){
+  var info = DATA.shopInfo || {name:"", subtitle:"", phone:"", address:"", logo:""};
+  var el = document.getElementById("receipt-modal-holder");
+  el.innerHTML = '<div class="modal-overlay" onclick="if(event.target===this) closeReceiptModal()">' +
+    '<form class="panel modal-card" onclick="event.stopPropagation()" onsubmit="return submitShopSettings(event)">' +
+    '<div class="panel-title">بيانات الحلقة (تظهر في الفاتورة)</div>' +
+    '<label class="field"><span>اسم الحلقة</span><input type="text" name="name" value="'+esc(info.name||SHOP_NAME)+'"></label>' +
+    '<label class="field" style="margin-top:8px"><span>الاسم الفرعي (يظهر تحت بخط أصغر)</span><input type="text" name="subtitle" value="'+esc(info.subtitle||"الحج السيد شميس")+'"></label>' +
+    '<label class="field" style="margin-top:8px"><span>رقم التليفون</span><input type="text" name="phone" value="'+esc(info.phone||"")+'"></label>' +
+    '<label class="field" style="margin-top:8px"><span>العنوان</span><input type="text" name="address" value="'+esc(info.address||"")+'"></label>' +
+    '<label class="field" style="margin-top:8px"><span>لوجو الحلقة</span><input type="file" accept="image/*" id="logoFileInput" onchange="handleLogoFile(this)"></label>' +
+    '<div id="logoPreviewBox" style="margin-top:8px">' + (info.logo ? '<img src="'+info.logo+'" style="max-width:120px;max-height:80px;border-radius:8px;border:1px solid var(--line)">' : '') + '</div>' +
+    '<input type="hidden" name="logoData" id="logoDataField" value="'+esc(info.logo||"")+'">' +
+    '<div class="btn-row" style="margin-top:12px"><button class="btn primary" type="submit">حفظ</button><button class="btn ghost" type="button" onclick="closeReceiptModal()">إلغاء</button></div>' +
+    '</form></div>';
+}
+function handleLogoFile(input){
+  if(!input.files || !input.files[0]) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    document.getElementById("logoDataField").value = e.target.result;
+    document.getElementById("logoPreviewBox").innerHTML = '<img src="'+e.target.result+'" style="max-width:120px;max-height:80px;border-radius:8px;border:1px solid var(--line)">';
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+function submitShopSettings(e){
+  e.preventDefault();
+  var f = e.target;
+  saveShopInfo(f.name.value.trim(), f.subtitle.value.trim(), f.phone.value.trim(), f.address.value.trim(), f.logoData.value);
+  closeReceiptModal();
+  render();
+  showToast("اتحفظت بيانات الحلقة");
+  return false;
+}
+function handleImportFile(input){
+  if(input.files && input.files[0]) importBackup(input.files[0]);
+  input.value = "";
+}
+
+/* ============================================================
+   Boot
+============================================================ */
+/* ============================================================
+   Boot — local only, no login required
+============================================================ */
+function renderBootLoading(msg){
+  var root = document.getElementById("app");
+  root.innerHTML = '<div class="app-root"><div class="boot"><div class="boot-fish">🐟</div><div>' + esc(msg) + '</div></div></div>';
+}
+
+function bootApp(){
+  var cachedData = load();
+  DATA = cachedData ? Object.assign(emptyData(), cachedData) : emptyData();
+  render();
+}
+
+startAuthFlow();
+
+// Register the service worker so the app shell (this page) loads
+// instantly even with zero internet connection.
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
